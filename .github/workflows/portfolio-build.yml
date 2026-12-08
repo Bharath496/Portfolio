@@ -1,4 +1,4 @@
-name: Portfolio build check
+name: Portfolio build and browser checks
 
 on:
   push:
@@ -12,8 +12,8 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: Type-check and production build
+  build-and-test:
+    name: Type-check, build and browser smoke tests
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -23,12 +23,19 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
+          cache: npm
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
 
       - name: Type-check
         run: npm run typecheck
 
       - name: Build production bundle
         run: npm run build
+
+      - name: Run desktop and mobile browser tests
+        run: npm run test:e2e

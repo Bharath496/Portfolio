@@ -42,8 +42,9 @@ export const projects: Project[] = [
     slug: "edu-one", title: "EDU_ONE", category: "Education platform", status: "In progress",
     summary: "A college-management platform concept bringing student, academic and institutional workflows into one application.",
     details: "EDU_ONE is the ongoing development of the earlier Know Envi college application. The work is focused on a multi-role institutional platform; individual modules and completion states will be documented only after repository verification.",
-    stack: ["Web application", "Role-based workflows", "Institutional data"],
-    highlights: ["Student and academic workflow planning", "Role-aware institutional structure", "Modular feature planning", "Development is ongoing; not presented as a finished product"],
+    stack: ["Next.js", "TypeScript", "FastAPI", "PostgreSQL", "Alembic"],
+    highlights: ["Multi-institution college workspace", "Separate fictional browser demo and institutional API paths", "Documented tenant-aware and server-side role permissions", "Development is ongoing; not presented as a finished product"],
+    demo: "https://edu-one-eta.vercel.app",
     github: "https://github.com/Bharath496/EDU_ONE",
     note: "This project is under development. Feature completion and live deployment claims require verification."
   },

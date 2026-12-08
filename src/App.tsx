@@ -6,6 +6,8 @@ import {
   Mail, Menu, MessageCircle, Mic, MicOff, Send, Sparkles, Volume2, X
 } from "lucide-react";
 import { education, certifications, experience, learningMilestones, profile, projects, skillGroups, type Project } from "./content";
+import ProjectDetail from "./pages/ProjectDetail";
+import ApiFlowLab from "./components/ApiFlowLab";
 
 const nav = [
   { to: "/", label: "Home", end: true }, { to: "/about", label: "About" },
@@ -27,6 +29,7 @@ function ProjectCard({ project }: { project: Project }) {
     <div className="project-body"><small className="eyebrow">{project.category}</small><h3>{project.title}</h3><p>{project.summary}</p>
       <div className="tags">{project.stack.map((tag) => <span key={tag}>{tag}</span>)}</div>
       <div className="project-links">
+        <Link to={"/projects/" + project.slug}>Explore case study <ArrowUpRight size={14} /></Link>
         {project.demo && <a href={project.demo} target="_blank" rel="noreferrer">Live demo <ArrowUpRight size={14} /></a>}
         {project.github && <a href={project.github} target="_blank" rel="noreferrer"><Code2 size={14} /> Source code</a>}
         {!project.demo && !project.github && <span>Project details only</span>}
@@ -283,12 +286,13 @@ function Lab() {
         <p className="chart-note">{trained ? "Model recalculated using the selected gradient-descent settings." : "Adjust the controls to experiment with the model."} This is an in-browser teaching simulation, not a PyTorch project or a claimed portfolio achievement.</p>
       </div></div>
     </section>
-    <section className="section"><div className="section-head"><div><small className="eyebrow">DEVELOPMENT TRACKER / 03</small><h2>Project milestones.</h2></div><Activity className="section-symbol" /></div><div className="milestones">{learningMilestones.map((m,i) => <div key={m.label}><small>0{i+1}</small><span><b>{m.label}</b><em>{m.area}</em></span><strong className={"milestone-" + m.state.toLowerCase().replaceAll(" ","-")}>{m.state}</strong></div>)}</div><p className="data-note">Milestones reflect the current portfolio project register. They are not time-based progress percentages.</p></section>
+    <ApiFlowLab />
+    <section className="section"><div className="section-head"><div><small className="eyebrow">DEVELOPMENT TRACKER / 04</small><h2>Project milestones.</h2></div><Activity className="section-symbol" /></div><div className="milestones">{learningMilestones.map((m,i) => <div key={m.label}><small>0{i+1}</small><span><b>{m.label}</b><em>{m.area}</em></span><strong className={"milestone-" + m.state.toLowerCase().replaceAll(" ","-")}>{m.state}</strong></div>)}</div><p className="data-note">Milestones reflect the current portfolio project register. They are not time-based progress percentages.</p></section>
   </div>;
 }
 
 function NotFound() { return <div className="content-width interior"><span className="eyebrow">404 / NOT FOUND</span><h1 className="not-found-title">This page isn't in the map.</h1><p className="muted">The page may have moved, or the address may be incorrect.</p><Link to="/" className="button-primary">Return home</Link></div>; }
 
 export default function App() {
-  return <Routes><Route element={<Layout />}><Route index element={<Home />} /><Route path="about" element={<About />} /><Route path="projects" element={<Projects />} /><Route path="skills" element={<Skills />} /><Route path="experience" element={<Experience />} /><Route path="contact" element={<Contact />} /><Route path="lab" element={<Lab />} /><Route path="*" element={<NotFound />} /></Route></Routes>;
+  return <Routes><Route element={<Layout />}><Route index element={<Home />} /><Route path="about" element={<About />} /><Route path="projects" element={<Projects />} /><Route path="projects/:slug" element={<ProjectDetail />} /><Route path="skills" element={<Skills />} /><Route path="experience" element={<Experience />} /><Route path="contact" element={<Contact />} /><Route path="lab" element={<Lab />} /><Route path="*" element={<NotFound />} /></Route></Routes>;
 }

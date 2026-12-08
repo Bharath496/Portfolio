@@ -49,3 +49,13 @@ Before merging to main:
 6. Test reduced motion, keyboard focus and readable contrast.
 7. Add role-specific resume PDFs only after the files are final and approved.
 8. Review public contact information and privacy notice.
+
+
+## Detailed project case studies
+Each project has a case-study route at /projects/:slug. The case-study content distinguishes context, objective, technical flow, implementation, evidence, learning outcomes and explicit limitations. EDU_ONE details are based on the repository README and project-status documentation. The Personal AI Assistant remains planned. No unsupported model-training, usage or performance metrics are displayed.
+
+## API integration learning module
+The AI Lab includes an interactive, illustrative request/response explainer for the recorded Gemini REST API and Jikan API v4 integrations. Example payloads are teaching material, not a reproduction of private source files; credentials are never shown.
+
+## Browser validation
+Playwright runs the same smoke tests in desktop Chromium and a Pixel 7 mobile viewport. The tests cover navigation, case-study routing, project filters, AI Lab controls, the bounded assistant and mobile horizontal overflow. These are smoke tests, not a substitute for a full accessibility audit or manual cross-device testing.
