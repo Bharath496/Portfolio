@@ -80,8 +80,8 @@ export const education = {
 };
 
 export const certifications = [
-  { name: "Oracle Java Foundations", issuer: "Oracle", status: "Completed" },
-  { name: "Edge Computing", issuer: "NPTEL", status: "Completed" }
+  { name: "Oracle Java Foundations", issuer: "Oracle", status: "Completed · 85%" },
+  { name: "Edge Computing", issuer: "NPTEL", status: "Completed · 60%" }
 ];
 
 export const experience = [{
