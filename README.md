@@ -54,3 +54,9 @@ Before merging to main:
 
 ## Branch workflow
 This redesign is being developed on the portfolio-2026-rebuild branch. The main branch is preserved as the previous site until the rebuild is reviewed and approved.
+
+
+## Contact and assistant actions
+- The contact form prepares a `mailto:` draft in the visitor's own email application. It does not submit to a server, send email automatically or store visitor details in a database.
+- The portfolio guide can open internal pages and verified project demo / repository URLs. Resume downloads stay disabled until approved files are added.
+- Browser speech input offers English (India) and Tamil (India) locale choices. Actual support and recognition quality depend on the visitor's browser and speech service.

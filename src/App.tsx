@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { Link, NavLink, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import {
   Activity, ArrowDown, ArrowRight, ArrowUpRight, Award, AudioLines, Bot,
   BrainCircuit, BriefcaseBusiness, Check, Code2, Database, GraduationCap,
@@ -55,7 +55,8 @@ function Footer() {
   return <footer className="footer"><div className="footer-inner"><div><Link to="/" className="footer-brand">BHARATH K<span>.</span></Link><p>Building practical AI, software and data experiences.</p></div><div className="footer-links"><a href={profile.github} target="_blank" rel="noreferrer"><Code2 size={15} /> GitHub</a><a href={profile.linkedin} target="_blank" rel="noreferrer"><BriefcaseBusiness size={15} /> LinkedIn</a><a href={"mailto:" + profile.email}>{profile.email}</a></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} {profile.name}</span><span>Designed with clarity. Built with curiosity.</span></div></footer>;
 }
 
-type Msg = { id: number; role: "assistant" | "user"; text: string; lang: "en" | "ta" };
+type AssistantAction = { label: string; to?: string; href?: string };
+type Msg = { id: number; role: "assistant" | "user"; text: string; lang: "en" | "ta"; action?: AssistantAction };
 type RecognitionAlternative = { transcript: string };
 type RecognitionResult = { 0: RecognitionAlternative };
 type RecognitionEvent = { results: ArrayLike<RecognitionResult> };
@@ -71,6 +72,7 @@ function assistantAnswer(question: string) {
   if (/skill|technology|tech stack|python|api|fastapi|pytorch|திறன்|தொழில்நுட்பம்/.test(q)) return { lang: tamil ? "ta" as const : "en" as const, text: tamil ? "Python, HTML, CSS, JavaScript மற்றும் REST API integration ஆகியவற்றை projects-ல் பயன்படுத்தியுள்ளார். Machine Learning concepts கல்வி வழியாகப் படித்துள்ளார். FastAPI, PyTorch போன்றவை தற்போது வலுப்படுத்தும் பகுதிகள்." : "Bharath has used Python, HTML, CSS, JavaScript and REST API integration in projects. Machine Learning fundamentals are part of his academic study. React, FastAPI and PyTorch are currently being strengthened, not claimed as professional expertise." };
   if (/education|degree|college|university|study|படிப்பு|கல்லூரி/.test(q)) return { lang: tamil ? "ta" as const : "en" as const, text: tamil ? "Bharath, " + education.institution + " பல்கலைக்கழகத்தில் " + education.qualification + " படித்து வருகிறார். எதிர்பார்க்கப்படும் completion 2027." : "Bharath is pursuing " + education.qualification + " at " + education.institution + ". Expected completion is in 2027." };
   if (/experience|job|intern|rinex|அனுபவம்|வேலை/.test(q)) return { lang: tamil ? "ta" as const : "en" as const, text: tamil ? "தற்போது RineX-ல் Lead Generation Executive Intern ஆக marketing team-இல் பணிபுரிகிறார். இது marketing internship; AI/ML engineering வேலை என்று குறிப்பிடப்படவில்லை." : "Bharath is currently a Lead Generation Executive Intern at RineX, supporting student lead generation and internship outreach in the marketing team. This is marketing experience, not AI engineering experience." };
+  if (/resume|résumé|cv|ரெஸ்யூம்/.test(q)) return { lang: tamil ? "ta" as const : "en" as const, text: tamil ? "சரிபார்க்கப்பட்ட role-specific resume கோப்புகள் இன்னும் வெளியிடப்படவில்லை. அவை தயாரான பிறகே download இணைப்புகள் சேர்க்கப்படும்." : "Verified role-specific resume files are not published yet. Download links will appear only after the documents are finalised and checked." };
   if (/contact|email|reach|linkedin|github|தொடர்பு/.test(q)) return { lang: tamil ? "ta" as const : "en" as const, text: tamil ? "தொடர்புக்கு " + profile.email + " என்ற email-ஐப் பயன்படுத்தலாம். GitHub மற்றும் LinkedIn இணைப்புகள் Contact பக்கத்தில் உள்ளன." : "You can contact Bharath at " + profile.email + ". GitHub and LinkedIn links are available on the Contact page." };
   if (/rest api|restful/.test(q)) return { lang: "en" as const, text: "A REST API is a web interface that lets software exchange resources over HTTP using methods such as GET and POST. Bharath has integrated third-party REST APIs in his chatbot and Animekin projects." };
   if (/fastapi/.test(q)) return { lang: "en" as const, text: "FastAPI is a Python framework for building APIs. It is a technology Bharath is strengthening; this portfolio does not claim a completed FastAPI project." };
@@ -78,12 +80,42 @@ function assistantAnswer(question: string) {
   return { lang: tamil ? "ta" as const : "en" as const, text: tamil ? "இந்தக் கேள்விக்கான verified portfolio தகவல் தற்போது இல்லை. Projects, skills, education அல்லது RineX அனுபவம் பற்றி கேட்கலாம்." : "I don’t have a verified answer for that yet. Try asking about Bharath’s projects, skills, education or RineX experience. This first release uses curated portfolio knowledge rather than claiming to be a full general-purpose AI model." };
 }
 
+function resolveAssistantAction(question: string): AssistantAction | undefined {
+  const q = question.toLowerCase();
+  if (!/\\b(?:open|show|navigate|go to|take me)\\b|செல்|திற/.test(q)) return undefined;
+  if (/resume|résumé|\\bcv\\b/.test(q)) return undefined;
+  if (/animekin/.test(q)) {
+    if (/github|repo|source|code/.test(q)) return { label: "Open Animekin source code", href: "https://github.com/Bharath496/Animekin" };
+    if (/demo|live|site|website|play/.test(q)) return { label: "Open Animekin live demo", href: "https://bharath496.github.io/Animekin/" };
+    return { label: "Explore the Animekin case study", to: "/projects/animekin" };
+  }
+  if (/edu[ _-]?one|know[ _-]?envi/.test(q)) {
+    if (/github|repo|source|code/.test(q)) return { label: "Open EDU_ONE repository", href: "https://github.com/Bharath496/EDU_ONE" };
+    if (/demo|live|site|website|app/.test(q)) return { label: "Open EDU_ONE demo", href: "https://edu-one-eta.vercel.app" };
+    return { label: "Explore the EDU_ONE case study", to: "/projects/edu-one" };
+  }
+  if (/chatbot|ai assistant web app/.test(q)) {
+    if (/demo|live|site|website|play/.test(q)) return { label: "Open AI Chatbot live demo", href: "https://4142be0b.aiass-5xd.pages.dev/" };
+    return { label: "Explore the AI Chatbot case study", to: "/projects/ai-chatbot" };
+  }
+  if (/linkedin/.test(q)) return { label: "Open LinkedIn profile", href: profile.linkedin };
+  if (/github|repository|repositories/.test(q)) return { label: "Open GitHub profile", href: profile.github };
+  if (/contact|email/.test(q)) return { label: "Go to Contact", to: "/contact" };
+  if (/project|work/.test(q)) return { label: "View Projects", to: "/projects" };
+  if (/skill|technology/.test(q)) return { label: "View Skills", to: "/skills" };
+  if (/about|bharath/.test(q)) return { label: "Read About Bharath", to: "/about" };
+  if (/experience|internship|rinex/.test(q)) return { label: "View Experience", to: "/experience" };
+  if (/lab|demo/.test(q)) return { label: "Explore AI Lab", to: "/lab" };
+  if (/home/.test(q)) return { label: "Go to Home", to: "/" };
+  return undefined;
+}
+
 function Assistant() {
-  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [greeting, setGreeting] = useState(false);
   const [input, setInput] = useState("");
   const [listening, setListening] = useState(false);
+  const [voiceLanguage, setVoiceLanguage] = useState<"en-IN" | "ta-IN">("en-IN");
   const [messages, setMessages] = useState<Msg[]>([{ id: 1, role: "assistant", text: "Hi! I’m Bharath’s portfolio guide. Ask about his projects, skills, education or experience.", lang: "en" }]);
   const recognition = useRef<RecognitionInstance | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
@@ -96,17 +128,9 @@ function Assistant() {
     const text = raw.trim();
     if (!text) return;
     const result = assistantAnswer(text);
-    setMessages((all) => [...all, { id: Date.now(), role: "user", text, lang: /[\u0B80-\u0BFF]/.test(text) ? "ta" : "en" }, { id: Date.now() + 1, role: "assistant", text: result.text, lang: result.lang }]);
+    const action = resolveAssistantAction(text);
+    setMessages((all) => [...all, { id: Date.now(), role: "user", text, lang: /[\\u0B80-\\u0BFF]/.test(text) ? "ta" : "en" }, { id: Date.now() + 1, role: "assistant", text: result.text, lang: result.lang, action }]);
     setInput("");
-    const q = text.toLowerCase();
-    if (/open|show|navigate|செல்|திற/.test(q)) {
-      if (/project|ப்ராஜெக்ட்/.test(q)) navigate("/projects");
-      else if (/skill|திறன்/.test(q)) navigate("/skills");
-      else if (/about|bharath/.test(q)) navigate("/about");
-      else if (/experience|அனுபவம்/.test(q)) navigate("/experience");
-      else if (/lab|demo/.test(q)) navigate("/lab");
-      else if (/contact/.test(q)) navigate("/contact");
-    }
   };
 
   const startVoice = () => {
@@ -115,7 +139,7 @@ function Assistant() {
     if (!Speech) { setMessages((all) => [...all, { id: Date.now(), role: "assistant", text: "Speech recognition is not available in this browser. You can still type your question. Browser speech services may process audio outside this page.", lang: "en" }]); return; }
     if (listening) { recognition.current?.stop(); setListening(false); return; }
     const instance = new Speech();
-    instance.lang = "en-IN"; instance.interimResults = false; instance.maxAlternatives = 1;
+    instance.lang = voiceLanguage; instance.interimResults = false; instance.maxAlternatives = 1;
     instance.onresult = (event) => { setInput(event.results[0]?.[0]?.transcript || ""); setListening(false); recognition.current = null; };
     instance.onerror = () => { setListening(false); recognition.current = null; };
     instance.onend = () => setListening(false);
@@ -137,12 +161,13 @@ function Assistant() {
       <div className="assistant-head"><span className="assistant-avatar"><Bot size={19} /></span><div><strong>Portfolio guide</strong><small><i /> Online · curated knowledge</small></div><button className="icon-button" onClick={() => { setOpen(false); window.speechSynthesis?.cancel(); }} aria-label="Close assistant"><X size={17} /></button></div>
       <div className="assistant-notice">No transcripts are saved by this portfolio. Voice input may be processed by your browser's speech service.</div>
       <div className="assistant-messages">
-        {messages.map((msg) => <div className={"message-row " + msg.role} key={msg.id}><div className="message-bubble">{msg.text}</div>{msg.role === "assistant" && <button className="listen-button" onClick={() => speak(msg)}><Volume2 size={12} /> Listen</button>}</div>)}
+        {messages.map((msg) => <div className={"message-row " + msg.role} key={msg.id}><div className="message-bubble">{msg.text}</div>{msg.action && (msg.action.to ? <Link className="message-action" to={msg.action.to}>{msg.action.label}<ArrowUpRight size={12} /></Link> : <a className="message-action" href={msg.action.href} target={msg.action.href?.startsWith("mailto:") ? undefined : "_blank"} rel={msg.action.href?.startsWith("mailto:") ? undefined : "noreferrer"}>{msg.action.label}<ArrowUpRight size={12} /></a>)}{msg.role === "assistant" && <button className="listen-button" onClick={() => speak(msg)}><Volume2 size={12} /> Listen</button>}</div>)}
         {messages.length === 1 && <div className="suggestions">{["Tell me about Bharath", "Show me the AI projects", "Which APIs has Bharath used?"].map((s) => <button key={s} onClick={() => send(s)}>{s}</button>)}</div>}
         <div ref={bottom} />
       </div>
       <form className="assistant-input" onSubmit={(event) => { event.preventDefault(); send(input); }}>
         <button type="button" className={listening ? "voice-button listening" : "voice-button"} onClick={startVoice} aria-label={listening ? "Stop listening" : "Start voice input"}>{listening ? <MicOff size={16} /> : <Mic size={16} />}</button>
+        <label className="assistant-language-label"><span>Voice</span><select aria-label="Voice input language" value={voiceLanguage} onChange={(event) => setVoiceLanguage(event.target.value as "en-IN" | "ta-IN")}><option value="en-IN">EN</option><option value="ta-IN">தமிழ்</option></select></label>
         <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask about projects, skills..." aria-label="Ask the portfolio assistant" />
         <button type="submit" className="send-button" aria-label="Send"><Send size={15} /></button>
       </form>
@@ -220,10 +245,43 @@ function Experience() {
 }
 
 function Contact() {
+  const [name, setName] = useState("");
+  const [senderEmail, setSenderEmail] = useState("");
+  const [organisation, setOrganisation] = useState("");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [preparedEmail, setPreparedEmail] = useState("");
+
+  const prepareEmail = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const emailSubject = subject.trim() || "Portfolio enquiry";
+    const body = [
+      "Hello Bharath,",
+      "",
+      message.trim(),
+      "",
+      "Name: " + name.trim(),
+      "Email: " + senderEmail.trim(),
+      organisation.trim() ? "Organisation: " + organisation.trim() : ""
+    ].filter(Boolean).join("\n");
+    setPreparedEmail("mailto:" + profile.email + "?subject=" + encodeURIComponent(emailSubject) + "&body=" + encodeURIComponent(body));
+  };
+
   return <div className="content-width interior"><PageHeading index="05" eyebrow="CONTACT" title="Good work starts" accent="with a conversation." description="For suitable internships, early-career opportunities, technical collaboration and project discussions." />
-    <div className="contact-grid"><section className="contact-main"><small className="eyebrow">GET IN TOUCH</small><h2>Let's talk about<br />what you're building.</h2><p>Email is the best way to reach me. You can also find my projects and professional profile through the links.</p><a className="button-primary contact-email" href={"mailto:" + profile.email + "?subject=Portfolio%20enquiry"}><Mail size={16} />{profile.email}<ArrowUpRight size={15} /></a><div className="contact-socials"><a href={profile.github} target="_blank" rel="noreferrer"><Code2 size={17} />GitHub <ArrowUpRight size={13} /></a><a href={profile.linkedin} target="_blank" rel="noreferrer"><BriefcaseBusiness size={17} />LinkedIn <ArrowUpRight size={13} /></a></div></section>
-      <section className="contact-side"><span><MessageCircle size={21} /></span><small className="eyebrow">A GOOD FIRST MESSAGE</small><h3>Tell me a little about the opportunity.</h3><p>Include the role or project, the organisation and any relevant details. It helps me respond with useful context.</p><a className="text-link" href={"mailto:" + profile.email + "?subject=Opportunity%20discussion"}>Start an email <ArrowUpRight size={14} /></a><small className="privacy-inline">No public phone number or visitor transcript collection on this site.</small></section></div>
-    <section className="section resume-section"><div><small className="eyebrow">RESUME COLLECTION</small><h2>Role-specific resumes.</h2><p>AI/ML, Software Developer and Data Analyst resume versions will be linked here after each document has been finalised and verified.</p></div><div className="resume-cards"><span>AI / ML</span><span>SOFTWARE</span><span>DATA ANALYST</span></div></section>
+    <div className="contact-grid"><section className="contact-main"><small className="eyebrow">GET IN TOUCH</small><h2>Let's talk about<br />what you're building.</h2><p>Complete the short form to prepare an email in your own mail application.</p>
+      <form className="contact-form" onSubmit={prepareEmail}>
+        <label className="contact-field"><span>Your name</span><input name="name" autoComplete="name" value={name} onChange={(event) => { setName(event.target.value); setPreparedEmail(""); }} required /></label>
+        <label className="contact-field"><span>Your email</span><input name="email" type="email" autoComplete="email" value={senderEmail} onChange={(event) => { setSenderEmail(event.target.value); setPreparedEmail(""); }} required /></label>
+        <label className="contact-field"><span>Organisation <small>Optional</small></span><input aria-label="Organisation (optional)" name="organisation" autoComplete="organization" value={organisation} onChange={(event) => { setOrganisation(event.target.value); setPreparedEmail(""); }} /></label>
+        <label className="contact-field"><span>Subject</span><input name="subject" value={subject} onChange={(event) => { setSubject(event.target.value); setPreparedEmail(""); }} placeholder="Internship, role or project discussion" /></label>
+        <label className="contact-field"><span>Message</span><textarea name="message" value={message} onChange={(event) => { setMessage(event.target.value); setPreparedEmail(""); }} rows={5} required placeholder="Share a little context about your enquiry." /></label>
+        <button className="button-primary" type="submit"><Mail size={15} />Prepare email <ArrowUpRight size={14} /></button>
+        {preparedEmail && <div className="prepared-email" role="status"><p>Email draft prepared. It has not been sent.</p><a className="button-outline" href={preparedEmail}>Open your email app <ArrowUpRight size={14} /></a></div>}
+      </form>
+      <div className="contact-socials"><a href={profile.github} target="_blank" rel="noreferrer"><Code2 size={17} />GitHub <ArrowUpRight size={13} /></a><a href={profile.linkedin} target="_blank" rel="noreferrer"><BriefcaseBusiness size={17} />LinkedIn <ArrowUpRight size={13} /></a></div>
+    </section>
+    <section className="contact-side"><span><MessageCircle size={21} /></span><small className="eyebrow">A GOOD FIRST MESSAGE</small><h3>Tell me a little about the opportunity.</h3><p>Include the role or project, the organisation and any relevant details. It helps me respond with useful context.</p><a className="text-link" href={"mailto:" + profile.email + "?subject=Opportunity%20discussion"}>Start an email <ArrowUpRight size={14} /></a><small className="privacy-inline">No backend or contact database is used. Entries stay in page memory; your email application handles the draft and sending.</small></section></div>
+    <section className="section resume-section"><div><small className="eyebrow">RESUME COLLECTION</small><h2>Role-specific resumes.</h2><p>AI/ML, Software Developer and Data Analyst resume versions will be linked here after each document has been finalised and verified.</p></div><div className="resume-cards"><span>AI / ML · IN PREPARATION</span><span>SOFTWARE · IN PREPARATION</span><span>DATA ANALYST · IN PREPARATION</span></div></section>
   </div>;
 }
 

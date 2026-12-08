@@ -67,3 +67,30 @@ test("mobile navigation opens and routes without horizontal overflow", async ({ 
   }));
   expect(dimensions.page).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
+
+
+test("contact form prepares a mail draft without pretending to send it", async ({ page }) => {
+  await page.goto("/contact");
+  await page.getByLabel("Your name").fill("Test Visitor");
+  await page.getByLabel("Your email").fill("visitor@example.com");
+  await page.getByLabel(/Organisation/).fill("Example Studio");
+  await page.getByLabel("Subject").fill("Internship discussion");
+  await page.getByLabel("Message").fill("I would like to discuss an internship opportunity.");
+  await page.getByRole("button", { name: /Prepare email/i }).click();
+  await expect(page.getByRole("status")).toContainText("Email draft prepared. It has not been sent.");
+  const link = page.getByRole("link", { name: /Open your email app/i });
+  await expect(link).toHaveAttribute("href", /^mailto:k\\.bharath6474@gmail\\.com\\?/);
+  await expect(link).toHaveAttribute("href", /Internship%20discussion/);
+});
+
+test("assistant exposes verified project links and a Tamil voice option", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open portfolio assistant" }).click();
+  await page.getByRole("textbox", { name: "Ask the portfolio assistant" }).fill("open Animekin live demo");
+  await page.getByRole("button", { name: "Send" }).click();
+  const action = page.getByRole("link", { name: /Open Animekin live demo/i });
+  await expect(action).toHaveAttribute("href", "https://bharath496.github.io/Animekin/");
+  const language = page.getByRole("combobox", { name: "Voice input language" });
+  await language.selectOption("ta-IN");
+  await expect(language).toHaveValue("ta-IN");
+});
