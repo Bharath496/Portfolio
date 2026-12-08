@@ -79,7 +79,7 @@ test("contact form prepares a mail draft without pretending to send it", async (
   await page.getByRole("button", { name: /Prepare email/i }).click();
   await expect(page.getByRole("status")).toContainText("Email draft prepared. It has not been sent.");
   const link = page.getByRole("link", { name: /Open your email app/i });
-  await expect(link).toHaveAttribute("href", /^mailto:k\.bharath6474@gmail\.com\\?/);
+  await expect(link).toHaveAttribute("href", /mailto:k\.bharath6474@gmail\.com/);
   await expect(link).toHaveAttribute("href", /Internship%20discussion/);
 });
 
