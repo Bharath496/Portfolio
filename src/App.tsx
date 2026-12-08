@@ -23,7 +23,7 @@ function Ambient() {
 function ProjectCard({ project }: { project: Project }) {
   return <article className="project-card">
     <div className="project-visual">
-      {project.image ? <img src={project.image} alt={project.title + " preview"} loading="lazy" /> : <div className="project-placeholder"><span>{project.title.slice(0, 2).toUpperCase()}</span>{project.category}</div>}
+      {project.image ? <img src={project.image} alt={project.title + " preview"} loading="lazy" /> : <div className="project-placeholder"><span>PROJECT PREVIEW</span><small>{project.category}</small></div>}
       <span className={"status status-" + project.status.toLowerCase().replaceAll(" ", "-")}><i />{project.status}</span>
     </div>
     <div className="project-body"><small className="eyebrow">{project.category}</small><h3>{project.title}</h3><p>{project.summary}</p>
@@ -186,7 +186,7 @@ function Layout() {
 }
 
 function PageHeading({ index, eyebrow, title, accent, description }: { index: string; eyebrow: string; title: string; accent?: string; description: string }) {
-  return <div className="page-heading"><span className="eyebrow">{eyebrow} / {index}</span><h1>{title}<br /><span className="gradient-text">{accent}</span></h1><p>{description}</p></div>;
+  return <div className="page-heading"><span className="eyebrow">{index} / {eyebrow}</span><h1>{title}{accent ? <span className="page-heading-subtitle">{accent}</span> : null}</h1><p>{description}</p></div>;
 }
 
 function Home() {
@@ -259,20 +259,28 @@ function Home() {
 
 function About() {
   return <div className="content-width interior">
-    <PageHeading index="01" eyebrow="ABOUT" title="Curiosity first." accent="Progress through practice." description="A little context about the person behind the projects." />
-    <div className="about-grid about-rebuilt"><div className="about-monogram"><span>BK</span><small>BHARATH K / PROFILE</small><b>AI · SOFTWARE · DATA</b></div><div className="about-copy"><span className="eyebrow">THE SHORT VERSION</span><h2>I enjoy understanding how things work — then making them useful.</h2><p>{profile.introduction}</p><p>My project work includes integrating third-party REST APIs, building web interfaces and exploring practical generative-AI workflows. I am continuing to develop my machine-learning and application-engineering capabilities through hands-on work.</p><p>I value clear problem-solving, thoughtful execution and learning through implementation.</p><a className="text-link" href={profile.github} target="_blank" rel="noreferrer">Explore my GitHub <ArrowUpRight size={15} /></a></div></div>
-    <section className="section"><div className="section-head"><div><span className="eyebrow">EDUCATION / 02</span><h2>Academic foundation.</h2></div><GraduationCap className="section-symbol" /></div><article className="education-card"><span><GraduationCap size={23} /></span><div><small className="eyebrow">{education.status}</small><h3>{education.qualification}</h3><p>{education.institution}</p><div className="tags"><span>{education.expected}</span><span>{education.location}</span></div></div></article></section>
-    <section className="section"><div className="section-head"><div><span className="eyebrow">CERTIFICATIONS / 03</span><h2>Formal learning.</h2></div><Award className="section-symbol" /></div><div className="credentials">{certifications.map((c) => <article key={c.name}><span><BookOpenIcon /></span><div><small className="eyebrow">{c.issuer}</small><h3>{c.name}</h3><small className="cert-status">{c.status}</small></div></article>)}</div></section>
+    <PageHeading index="01" eyebrow="ABOUT" title="About Bharath" accent="Education, interests and background" description="A factual introduction to my current studies, practical interests and completed learning." />
+    <div className="about-grid about-rebuilt">
+      <aside className="about-facts-panel">
+        <div><span>NAME</span><strong>{profile.name}</strong></div>
+        <div><span>EDUCATION</span><strong>{education.qualification}</strong></div>
+        <div><span>INSTITUTION</span><strong>{education.institution}</strong></div>
+        <div><span>LOCATION</span><strong>{profile.location}</strong></div>
+        <div><span>STATUS</span><strong>Undergraduate · Currently pursuing</strong></div>
+      </aside>
+      <div className="about-copy"><span className="eyebrow">PROFILE</span><h2>Learning through real software projects.</h2><p>{profile.introduction}</p><p>My completed work includes a Python and Streamlit chatbot connected to Gemini through a REST API, and Animekin, a JavaScript application that uses the Jikan API. I am also working on EDU_ONE, an ongoing college-management platform project.</p><p>I am developing my technical foundation through implementation, testing and continued study. This portfolio separates completed projects from work that is still in progress or only planned.</p><a className="text-link" href={profile.github} target="_blank" rel="noreferrer">View my GitHub profile <ArrowUpRight size={15} /></a></div>
+    </div>
+    <section className="section"><div className="section-head"><div><span className="eyebrow">EDUCATION / 02</span><h2>Current studies</h2></div><GraduationCap className="section-symbol" /></div><article className="education-card"><span><GraduationCap size={23} /></span><div><small className="eyebrow">{education.status}</small><h3>{education.qualification}</h3><p>{education.institution}</p><div className="tags"><span>{education.expected}</span><span>{education.location}</span></div></div></article></section>
+    <section className="section"><div className="section-head"><div><span className="eyebrow">CERTIFICATIONS / 03</span><h2>Completed certifications</h2></div><Award className="section-symbol" /></div><div className="credentials">{certifications.map((c) => <article key={c.name}><span><BookOpenIcon /></span><div><small className="eyebrow">{c.issuer}</small><h3>{c.name}</h3><small className="cert-status">{c.status}</small></div></article>)}</div></section>
   </div>;
 }
-
 function BookOpenIcon() { return <Award size={20} />; }
 
 function Projects() {
   const [filter, setFilter] = useState("All");
   const filters = ["All", "Completed", "In progress", "Planned"];
   const visible = filter === "All" ? projects : projects.filter((p) => p.status === filter);
-  return <div className="content-width interior"><PageHeading index="02" eyebrow="PROJECTS" title="Ideas turned into" accent="working projects." description="Completed work, active development and planned experiments — each labelled honestly." />
+  return <div className="content-width interior"><PageHeading index="02" eyebrow="PROJECTS" title="Projects" accent="Completed, in progress and planned" description="A record of the applications I have built and the projects I am currently developing. Each status is stated clearly." />
     <div className="filter-bar"><span>FILTER BY STATUS</span>{filters.map((f) => <button key={f} className={filter === f ? "selected" : ""} onClick={() => setFilter(f)}>{f}</button>)}</div>
     <div className="project-grid all-projects">{visible.map((p) => <ProjectCard key={p.slug} project={p} />)}</div>
     <div className="note-box"><small className="eyebrow">HOW TO READ THIS PAGE</small><p>Only completed work is presented as complete. In-progress and planned items are visibly labelled and are not described as finished products.</p></div>
@@ -283,7 +291,7 @@ function Skills() {
   const [selected, setSelected] = useState(0);
   const icons = [Code2, Activity];
   return <div className="content-width interior">
-    <PageHeading index="03" eyebrow="SKILLS" title="A practical" accent="technical toolkit." description="The technologies I work with and the areas I am actively developing." />
+    <PageHeading index="03" eyebrow="SKILLS" title="Technical skills" accent="Tools used and areas in development" description="A clear distinction between technologies used in completed projects and skills I am currently strengthening." />
     <div className="skills-rebuilt">
       <div className="skills-switcher" role="tablist" aria-label="Skill groups">
         {skillGroups.map((group, index) => { const Icon = icons[index]; return <button key={group.title} role="tab" aria-selected={selected === index} className={selected === index ? "skill-switch active" : "skill-switch"} onClick={() => setSelected(index)}><Icon size={18}/><span>{group.title}</span><small>{String(group.items.length).padStart(2,"0")}</small></button>; })}
@@ -298,7 +306,7 @@ function Skills() {
 }
 
 function Experience() {
-  return <div className="content-width interior"><PageHeading index="04" eyebrow="EXPERIENCE" title="Professional experience" accent="and the learning journey." description="Work history is presented accurately and separately from technical project experience." />
+  return <div className="content-width interior"><PageHeading index="04" eyebrow="EXPERIENCE" title="Professional experience" accent="Employment and responsibilities" description="My work history, with responsibilities described separately from software and AI project experience." />
     <div className="timeline">{experience.map((item, i) => <article key={item.role} className="timeline-card"><span className="timeline-icon"><BriefcaseBusiness size={18} /></span><div className="timeline-content"><div className="timeline-top"><small className="eyebrow">{item.type} / 0{i + 1}</small><small>{item.period}</small></div><h2>{item.role}</h2><h3>{item.organisation}</h3><p>{item.description}</p><ul>{item.highlights.map((h) => <li key={h}>{h}</li>)}</ul></div></article>)}</div>
     <div className="note-box">This section reflects genuine employment information. It does not imply professional AI/ML engineering experience.</div>
   </div>;
@@ -327,7 +335,7 @@ function Contact() {
     setPreparedEmail("mailto:" + profile.email + "?subject=" + encodeURIComponent(emailSubject) + "&body=" + encodeURIComponent(body));
   };
 
-  return <div className="content-width interior"><PageHeading index="05" eyebrow="CONTACT" title="Good work starts" accent="with a conversation." description="For suitable internships, early-career opportunities, technical collaboration and project discussions." />
+  return <div className="content-width interior"><PageHeading index="05" eyebrow="CONTACT" title="Contact" accent="Internships, opportunities and project discussions" description="Use the details below to contact me about suitable early-career roles, internships or technical collaboration." />
     <div className="contact-grid"><section className="contact-main"><small className="eyebrow">GET IN TOUCH</small><h2>Let's talk about<br />what you're building.</h2><p>Complete the short form to prepare an email in your own mail application.</p>
       <form className="contact-form" onSubmit={prepareEmail}>
         <label className="contact-field"><span>Your name</span><input name="name" autoComplete="name" value={name} onChange={(event) => { setName(event.target.value); setPreparedEmail(""); }} required /></label>
@@ -377,7 +385,7 @@ function Lab() {
   }, [data, epochs, rate]);
   const chart = data.map((p) => ({ x: 40 + p.x * 43, y: 190 - p.y * 6.2 }));
   const completed = learningMilestones.filter((m) => m.state === "Completed").length;
-  return <div className="content-width interior"><PageHeading index="06" eyebrow="INTERACTIVE AI LAB" title="Explore the work." accent="Experiment with ideas." description="A technical playground with public GitHub activity and an educational machine-learning demonstration." />
+  return <div className="content-width interior"><PageHeading index="06" eyebrow="INTERACTIVE AI LAB" title="AI Lab" accent="Interactive technical demonstrations" description="A small collection of browser-based experiments and public GitHub repository data. Demonstrations are labelled by what they actually do." />
     <div className="lab-metrics"><div><BrainCircuit /><b>{projects.length}</b><small>PROJECT RECORDS</small></div><div><Check /><b>{completed}</b><small>COMPLETED PROJECTS</small></div><div><Code2 /><b>{skillGroups.length}</b><small>SKILL GROUPS</small></div></div>
     <section className="section"><div className="section-head"><div><small className="eyebrow">PUBLIC PROFILE DATA / 01</small><h2>GitHub activity.</h2></div><a className="text-link" href={profile.github} target="_blank" rel="noreferrer">Open GitHub <ArrowUpRight size={14} /></a></div>
       <div className="github-panel"><div className="github-head"><Code2 /><div><b>@Bharath496</b><small>Public repositories · fetched from GitHub</small></div><span>● LIVE SOURCE</span></div>
