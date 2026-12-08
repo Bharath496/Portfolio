@@ -26,7 +26,7 @@ function ProjectCard({ project }: { project: Project }) {
       {project.image ? <img src={project.image} alt={project.title + " preview"} loading="lazy" /> : <div className="project-placeholder"><span>PROJECT PREVIEW</span><small>{project.category}</small></div>}
       <span className={"status status-" + project.status.toLowerCase().replaceAll(" ", "-")}><i />{project.status}</span>
     </div>
-    <div className="project-body"><small className="eyebrow">{project.category}</small><h3>{project.title}</h3><p>{project.summary}</p>
+    <div className="project-body"><div className="project-card-kicker"><small className="eyebrow">{project.category}</small><span className="project-card-index">CASE STUDY / {project.slug.toUpperCase()}</span></div><h3><Link to={"/projects/" + project.slug}>{project.title}<ArrowUpRight size={17}/></Link></h3><p>{project.summary}</p>
       <div className="tags">{project.stack.map((tag) => <span key={tag}>{tag}</span>)}</div>
       <div className="project-links">
         <Link to={"/projects/" + project.slug}>Explore case study <ArrowUpRight size={14} /></Link>
@@ -281,8 +281,8 @@ function Projects() {
   const filters = ["All", "Completed", "In progress", "Planned"];
   const visible = filter === "All" ? projects : projects.filter((p) => p.status === filter);
   return <div className="content-width interior"><PageHeading index="02" eyebrow="PROJECTS" title="Projects" accent="Completed, in progress and planned" description="A record of the applications I have built and the projects I am currently developing. Each status is stated clearly." />
-    <div className="filter-bar"><span>FILTER BY STATUS</span>{filters.map((f) => <button key={f} className={filter === f ? "selected" : ""} onClick={() => setFilter(f)}>{f}</button>)}</div>
-    <div className="project-grid all-projects">{visible.map((p) => <ProjectCard key={p.slug} project={p} />)}</div>
+    <div className="projects-toolbar"><div className="filter-bar"><span>FILTER BY STATUS</span>{filters.map((f) => <button key={f} className={filter === f ? "selected" : ""} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}<small>{f === "All" ? projects.length : projects.filter((p) => p.status === f).length}</small></button>)}</div><p aria-live="polite">SHOWING {visible.length} OF {projects.length} PROJECTS</p></div>
+    <div className="project-grid all-projects">{visible.length ? visible.map((p) => <ProjectCard key={p.slug} project={p} />) : <p className="projects-empty">No projects match this status yet.</p>}</div>
     <div className="note-box"><small className="eyebrow">HOW TO READ THIS PAGE</small><p>Only completed work is presented as complete. In-progress and planned items are visibly labelled and are not described as finished products.</p></div>
   </div>;
 }
@@ -298,7 +298,7 @@ function Skills() {
       </div>
       <section className="skills-display" aria-live="polite">
         <div className="skills-display-head"><div><small className="eyebrow">0{selected + 1} / SKILL SET</small><h2>{skillGroups[selected].title}</h2><p>{skillGroups[selected].description}</p></div><span className="skills-count">{String(skillGroups[selected].items.length).padStart(2,"0")}<small>SKILLS</small></span></div>
-        <div className="skills-cloud">{skillGroups[selected].items.map((item, index) => <span key={item} style={{"--skill-index": index} as React.CSSProperties}>{item}</span>)}</div>
+        <div className="skills-cloud">{skillGroups[selected].items.map((item, index) => <span key={item} style={{"--skill-index": index} as React.CSSProperties}><b>{String(index + 1).padStart(2,"0")}</b>{item}</span>)}</div><p className="skills-footnote">{selected === 0 ? "Listed as used in completed projects or practical work. This does not imply equal depth across every technology." : "These are active learning areas, not claims of professional-level proficiency."}</p>
       </section>
     </div>
     <section className="section skills-proof"><div className="section-head"><div><small className="eyebrow">PROJECT CONNECTION</small><h2>Skills in real work.</h2></div><Database className="section-symbol" /></div><div className="evidence">{projects.filter((p) => p.status !== "Planned").map((p) => <div key={p.slug}><b>{p.title}</b><span>{p.stack.slice(0, 4).join(" · ")}</span><small>{p.status}</small></div>)}</div></section>
