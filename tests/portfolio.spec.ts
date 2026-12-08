@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("all primary portfolio pages render", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Building useful things with technology/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Ideas into useful things/i })).toBeVisible();
 
   const routes = [
     ["/about", /Curiosity first/i],
