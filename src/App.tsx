@@ -82,8 +82,8 @@ function assistantAnswer(question: string) {
 
 function resolveAssistantAction(question: string): AssistantAction | undefined {
   const q = question.toLowerCase();
-  if (!/\\b(?:open|show|navigate|go to|take me)\\b|செல்|திற/.test(q)) return undefined;
-  if (/resume|résumé|\\bcv\\b/.test(q)) return undefined;
+  if (!/\b(?:open|show|navigate|go to|take me)\b|செல்|திற/.test(q)) return undefined;
+  if (/resume|résumé|\bcv\b/.test(q)) return undefined;
   if (/animekin/.test(q)) {
     if (/github|repo|source|code/.test(q)) return { label: "Open Animekin source code", href: "https://github.com/Bharath496/Animekin" };
     if (/demo|live|site|website|play/.test(q)) return { label: "Open Animekin live demo", href: "https://bharath496.github.io/Animekin/" };
@@ -129,7 +129,7 @@ function Assistant() {
     if (!text) return;
     const result = assistantAnswer(text);
     const action = resolveAssistantAction(text);
-    setMessages((all) => [...all, { id: Date.now(), role: "user", text, lang: /[\\u0B80-\\u0BFF]/.test(text) ? "ta" : "en" }, { id: Date.now() + 1, role: "assistant", text: result.text, lang: result.lang, action }]);
+    setMessages((all) => [...all, { id: Date.now(), role: "user", text, lang: /[\u0B80-\u0BFF]/.test(text) ? "ta" : "en" }, { id: Date.now() + 1, role: "assistant", text: result.text, lang: result.lang, action }]);
     setInput("");
   };
 
