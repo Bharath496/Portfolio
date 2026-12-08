@@ -69,7 +69,7 @@ function assistantAnswer(question: string) {
   if (/\b(?:hello|hi|hey)\b|வணக்கம்|ஹாய்/.test(q)) return { lang: tamil ? "ta" as const : "en" as const, text: tamil ? "வணக்கம்! நான் Bharath-ன் portfolio guide. Projects, skills, கல்வி அல்லது அனுபவம் பற்றி கேளுங்கள்." : "Hello! I’m Bharath’s portfolio guide. Ask me about his projects, skills, education or experience." };
   if (/who|about|yourself|உங்களை|பாரத்|யார்/.test(q)) return { lang: tamil ? "ta" as const : "en" as const, text: tamil ? "Bharath K, Artificial Intelligence and Machine Learning துறையில் undergraduate மாணவர். AI applications, software மற்றும் data-focused work உருவாக்குவதில் ஆர்வம் கொண்டவர்." : profile.name + " is an undergraduate Artificial Intelligence and Machine Learning student interested in practical AI applications, software development and data-informed solutions." };
   if (/project|built|work|portfolio|anime|chatbot|edu.one|ப்ராஜெக்ட்|திட்டம்/.test(q)) return { lang: tamil ? "ta" as const : "en" as const, text: tamil ? "AI Chatbot Web App மற்றும் Animekin முடிக்கப்பட்டவை; EDU_ONE வளர்ச்சி நிலையில் உள்ளது; Personal AI Assistant திட்டமிடப்பட்டுள்ளது. ஒவ்வொன்றும் Projects பக்கத்தில் சரியான status-உடன் காட்டப்பட்டுள்ளது." : "The portfolio lists four projects: AI Chatbot Web App and Animekin are completed; EDU_ONE is in progress; Personal AI Assistant is planned." };
-  if (/skill|technology|tech stack|python|api|fastapi|pytorch|திறன்|தொழில்நுட்பம்/.test(q)) return { lang: tamil ? "ta" as const : "en" as const, text: tamil ? "Python, HTML, CSS, JavaScript மற்றும் REST API integration ஆகியவற்றை projects-ல் பயன்படுத்தியுள்ளார். Machine Learning concepts கல்வி வழியாகப் படித்துள்ளார். FastAPI, PyTorch போன்றவை தற்போது வலுப்படுத்தும் பகுதிகள்." : "Bharath has used Python, HTML, CSS, JavaScript and REST API integration in projects. Machine Learning fundamentals are part of his academic study. React, FastAPI and PyTorch are currently being strengthened, not claimed as professional expertise." };
+  if (/skill|technology|tech stack|python|api|fastapi|pytorch|திறன்|தொழில்நுட்பம்/.test(q)) return { lang: tamil ? "ta" as const : "en" as const, text: tamil ? "Python, HTML, CSS, JavaScript, Streamlit மற்றும் REST API integration ஆகியவற்றை projects-ல் பயன்படுத்தியுள்ளார். Machine Learning, React, TypeScript, FastAPI மற்றும் PyTorch ஆகியவற்றை தற்போது தொடர்ந்து வலுப்படுத்தி வருகிறார்." : "Bharath has worked with Python, HTML, CSS, JavaScript, Streamlit and REST API integration. He is currently strengthening his skills in machine learning, React, TypeScript, FastAPI and PyTorch." };
   if (/education|degree|college|university|study|படிப்பு|கல்லூரி/.test(q)) return { lang: tamil ? "ta" as const : "en" as const, text: tamil ? "Bharath, " + education.institution + " பல்கலைக்கழகத்தில் " + education.qualification + " படித்து வருகிறார். எதிர்பார்க்கப்படும் completion 2027." : "Bharath is pursuing " + education.qualification + " at " + education.institution + ". Expected completion is in 2027." };
   if (/experience|job|intern|rinex|அனுபவம்|வேலை/.test(q)) return { lang: tamil ? "ta" as const : "en" as const, text: tamil ? "தற்போது RineX-ல் Lead Generation Executive Intern ஆக marketing team-இல் பணிபுரிகிறார். இது marketing internship; AI/ML engineering வேலை என்று குறிப்பிடப்படவில்லை." : "Bharath is currently a Lead Generation Executive Intern at RineX, supporting student lead generation and internship outreach in the marketing team. This is marketing experience, not AI engineering experience." };
   if (/resume|résumé|cv|ரெஸ்யூம்/.test(q)) return { lang: tamil ? "ta" as const : "en" as const, text: tamil ? "சரிபார்க்கப்பட்ட role-specific resume கோப்புகள் இன்னும் வெளியிடப்படவில்லை. அவை தயாரான பிறகே download இணைப்புகள் சேர்க்கப்படும்." : "Verified role-specific resume files are not published yet. Download links will appear only after the documents are finalised and checked." };
@@ -190,12 +190,23 @@ function PageHeading({ index, eyebrow, title, accent, description }: { index: st
 function Home() {
   const highlights = [{ icon: BrainCircuit, title: "Applied AI", text: "LLM integration and practical AI workflows" }, { icon: Code2, title: "Software", text: "Web interfaces and API-connected applications" }, { icon: Database, title: "Data", text: "Machine-learning foundations and analytical thinking" }];
   return <>
-    <section className="hero content-width">
-      <div className="hero-copy"><span className="availability"><i />{profile.availability}</span><p className="hero-kicker">HELLO, I'M {profile.name.toUpperCase()}</p><h1>Turning curiosity into <span className="gradient-text">useful technology.</span></h1><p className="hero-description">{profile.introduction}</p>
-        <div className="hero-actions"><Link to="/projects" className="button-primary">Explore projects <ArrowUpRight size={16} /></Link><Link to="/about" className="button-quiet">A little about me <ArrowRight size={15} /></Link></div>
-        <div className="hero-meta"><span><i /> UNDERGRADUATE · AI & MACHINE LEARNING</span><span>{profile.location}</span></div>
+    <section className="hero hero-rebuilt content-width">
+      <div className="hero-copy">
+        <span className="availability"><i />{profile.availability}</span>
+        <p className="hero-kicker">AI · SOFTWARE · DATA</p>
+        <h1>Building useful things with <span className="gradient-text">technology.</span></h1>
+        <p className="hero-description">{profile.introduction}</p>
+        <div className="hero-actions"><Link to="/projects" className="button-primary">Explore selected work <ArrowUpRight size={16} /></Link><Link to="/contact" className="button-quiet">Get in touch <ArrowRight size={15} /></Link></div>
+        <div className="hero-meta"><span><i /> B.SC. ARTIFICIAL INTELLIGENCE & MACHINE LEARNING</span><span>{profile.location}</span></div>
       </div>
-      <div className="hero-art"><div className="portrait-frame"><i className="ring ring-one" /><i className="ring ring-two" /><img src={profile.portrait} alt="Portrait of Bharath K" /><span className="portrait-index">BK / 01</span></div><span className="art-label label-top">SYSTEMS / THINKING</span><span className="art-label label-bottom">BUILD · TEST · LEARN</span><span className="code-chip chip-one">01&nbsp; API.connect()</span><span className="code-chip chip-two">02&nbsp; model.learn()</span></div>
+      <div className="hero-art live-hero-art" aria-label="Live portfolio activity visual">
+        <div className="live-orbit orbit-large" /><div className="live-orbit orbit-small" />
+        <div className="live-core"><span className="core-mark">BK</span><small>PORTFOLIO / 2026</small><b>Build. Learn. Improve.</b></div>
+        <div className="live-node node-ai"><span>01</span><b>Applied AI</b><small>LLM integration</small></div>
+        <div className="live-node node-web"><span>02</span><b>Web apps</b><small>UI · APIs</small></div>
+        <div className="live-node node-data"><span>03</span><b>Data</b><small>ML foundations</small></div>
+        <div className="live-signal"><i /> AVAILABLE FOR OPPORTUNITIES</div>
+      </div>
     </section>
     <section className="intro-strip content-width"><div><span className="eyebrow">A PRACTICAL MINDSET</span><p>Learning by building, and building to solve real problems.</p></div><div className="highlight-grid">{highlights.map(({ icon: Icon, title, text }) => <div className="highlight" key={title}><Icon size={19} /><b>{title}</b><small>{text}</small></div>)}</div></section>
     <section className="section content-width"><div className="section-head"><div><span className="eyebrow">SELECTED WORK / 01</span><h2>Projects with a purpose.</h2></div><Link className="text-link" to="/projects">All projects <ArrowUpRight size={15} /></Link></div><div className="project-grid">{projects.slice(0, 2).map((p) => <ProjectCard key={p.slug} project={p} />)}</div></section>
@@ -207,7 +218,7 @@ function Home() {
 function About() {
   return <div className="content-width interior">
     <PageHeading index="01" eyebrow="ABOUT" title="Curiosity first." accent="Progress through practice." description="A little context about the person behind the projects." />
-    <div className="about-grid"><div className="about-photo"><img src={profile.portrait} alt="Bharath K" /><small>BHARATH K · AI / ML STUDENT</small></div><div className="about-copy"><span className="eyebrow">THE SHORT VERSION</span><h2>I enjoy understanding how things work — then making them useful.</h2><p>{profile.introduction}</p><p>My project work so far has included integrating third-party REST APIs, building web interfaces and exploring practical generative-AI workflows. I am continuing to strengthen my foundations in machine learning, backend development and modern application engineering.</p><p>I value clear problem-solving, honest technical claims and learning through implementation.</p><a className="text-link" href={profile.github} target="_blank" rel="noreferrer">Explore my GitHub <ArrowUpRight size={15} /></a></div></div>
+    <div className="about-grid about-rebuilt"><div className="about-monogram"><span>BK</span><small>BHARATH K / PROFILE</small><b>AI · SOFTWARE · DATA</b></div><div className="about-copy"><span className="eyebrow">THE SHORT VERSION</span><h2>I enjoy understanding how things work — then making them useful.</h2><p>{profile.introduction}</p><p>My project work includes integrating third-party REST APIs, building web interfaces and exploring practical generative-AI workflows. I am continuing to develop my machine-learning and application-engineering capabilities through hands-on work.</p><p>I value clear problem-solving, thoughtful execution and learning through implementation.</p><a className="text-link" href={profile.github} target="_blank" rel="noreferrer">Explore my GitHub <ArrowUpRight size={15} /></a></div></div>
     <section className="section"><div className="section-head"><div><span className="eyebrow">EDUCATION / 02</span><h2>Academic foundation.</h2></div><GraduationCap className="section-symbol" /></div><article className="education-card"><span><GraduationCap size={23} /></span><div><small className="eyebrow">{education.status}</small><h3>{education.qualification}</h3><p>{education.institution}</p><div className="tags"><span>{education.expected}</span><span>{education.location}</span></div></div></article></section>
     <section className="section"><div className="section-head"><div><span className="eyebrow">CERTIFICATIONS / 03</span><h2>Formal learning.</h2></div><Award className="section-symbol" /></div><div className="credentials">{certifications.map((c) => <article key={c.name}><span><BookOpenIcon /></span><div><small className="eyebrow">{c.issuer}</small><h3>{c.name}</h3><small className="cert-status">{c.status}</small></div></article>)}</div></section>
   </div>;
@@ -228,12 +239,19 @@ function Projects() {
 
 function Skills() {
   const [selected, setSelected] = useState(0);
-  const icons = [Code2, BrainCircuit, Activity];
-  return <div className="content-width interior"><PageHeading index="03" eyebrow="SKILLS" title="Skills with" accent="context and evidence." description="A transparent view of what has been used, studied and is currently being strengthened." />
-    <div className="skills-dashboard"><aside className="skill-sidebar"><small className="eyebrow">SKILL CATEGORIES</small>{skillGroups.map((g, i) => { const Icon = icons[i]; return <button key={g.title} className={selected === i ? "skill-tab selected" : "skill-tab"} onClick={() => setSelected(i)}><Icon size={17} />{g.title}<span>{g.items.length}</span></button>; })}<div className="skill-legend"><small><i className="teal-dot" /> Practical use</small><small><i className="blue-dot" /> Academic study</small><small><i className="lime-dot" /> In progress</small></div></aside>
-      <div className="skill-detail"><div><small className="eyebrow">CATEGORY / 0{selected + 1}</small><h2>{skillGroups[selected].title}</h2><p>{skillGroups[selected].description}</p></div><div className="skill-chips">{skillGroups[selected].items.map((item) => <span key={item}>↗ &nbsp;{item}</span>)}</div></div></div>
-    <section className="section"><div className="section-head"><div><small className="eyebrow">EVIDENCE / 04</small><h2>Where the skills appear.</h2></div><Database className="section-symbol" /></div><div className="evidence">{projects.filter((p) => p.status !== "Planned").map((p) => <div key={p.slug}><b>{p.title}</b><span>{p.stack.slice(0, 4).join(" · ")}</span><small>{p.status}</small></div>)}</div></section>
-    <div className="page-note">No invented proficiency percentages. Skill claims are tied to study or visible project evidence.</div>
+  const icons = [Code2, Activity];
+  return <div className="content-width interior">
+    <PageHeading index="03" eyebrow="SKILLS" title="A practical" accent="technical toolkit." description="The technologies I work with and the areas I am actively developing." />
+    <div className="skills-rebuilt">
+      <div className="skills-switcher" role="tablist" aria-label="Skill groups">
+        {skillGroups.map((group, index) => { const Icon = icons[index]; return <button key={group.title} role="tab" aria-selected={selected === index} className={selected === index ? "skill-switch active" : "skill-switch"} onClick={() => setSelected(index)}><Icon size={18}/><span>{group.title}</span><small>{String(group.items.length).padStart(2,"0")}</small></button>; })}
+      </div>
+      <section className="skills-display" aria-live="polite">
+        <div className="skills-display-head"><div><small className="eyebrow">0{selected + 1} / SKILL SET</small><h2>{skillGroups[selected].title}</h2><p>{skillGroups[selected].description}</p></div><span className="skills-count">{String(skillGroups[selected].items.length).padStart(2,"0")}<small>SKILLS</small></span></div>
+        <div className="skills-cloud">{skillGroups[selected].items.map((item, index) => <span key={item} style={{"--skill-index": index} as React.CSSProperties}>{item}</span>)}</div>
+      </section>
+    </div>
+    <section className="section skills-proof"><div className="section-head"><div><small className="eyebrow">PROJECT CONNECTION</small><h2>Skills in real work.</h2></div><Database className="section-symbol" /></div><div className="evidence">{projects.filter((p) => p.status !== "Planned").map((p) => <div key={p.slug}><b>{p.title}</b><span>{p.stack.slice(0, 4).join(" · ")}</span><small>{p.status}</small></div>)}</div></section>
   </div>;
 }
 
