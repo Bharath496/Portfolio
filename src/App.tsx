@@ -1,0 +1,294 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import {
+  Activity, ArrowDown, ArrowRight, ArrowUpRight, Award, AudioLines, Bot,
+  BrainCircuit, BriefcaseBusiness, Check, Code2, Database, Github, GraduationCap,
+  Linkedin, Mail, Menu, MessageCircle, Mic, MicOff, Send, Sparkles, Volume2, X
+} from "lucide-react";
+import { education, certifications, experience, learningMilestones, profile, projects, skillGroups, type Project } from "./content";
+
+const nav = [
+  { to: "/", label: "Home", end: true }, { to: "/about", label: "About" },
+  { to: "/projects", label: "Projects" }, { to: "/skills", label: "Skills" },
+  { to: "/experience", label: "Experience" }, { to: "/lab", label: "AI Lab" },
+  { to: "/contact", label: "Contact" }
+];
+
+function Ambient() {
+  return <div className="ambient" aria-hidden="true"><div className="ambient-grid" /><div className="glow glow-a" /><div className="glow glow-b" /><div className="orbit orbit-a"><i /><b /></div><div className="orbit orbit-b"><i /></div></div>;
+}
+
+function ProjectCard({ project }: { project: Project }) {
+  return <article className="project-card">
+    <div className="project-visual">
+      {project.image ? <img src={project.image} alt={project.title + " preview"} loading="lazy" /> : <div className="project-placeholder"><span>{project.title.slice(0, 2).toUpperCase()}</span>{project.category}</div>}
+      <span className={"status status-" + project.status.toLowerCase().replaceAll(" ", "-")}><i />{project.status}</span>
+    </div>
+    <div className="project-body"><small className="eyebrow">{project.category}</small><h3>{project.title}</h3><p>{project.summary}</p>
+      <div className="tags">{project.stack.map((tag) => <span key={tag}>{tag}</span>)}</div>
+      <div className="project-links">
+        {project.demo && <a href={project.demo} target="_blank" rel="noreferrer">Live demo <ArrowUpRight size={14} /></a>}
+        {project.github && <a href={project.github} target="_blank" rel="noreferrer"><Github size={14} /> Source code</a>}
+        {!project.demo && !project.github && <span>Project details only</span>}
+      </div>
+      {project.note && <div className="project-note">{project.note}</div>}
+    </div>
+  </article>;
+}
+
+function Header() {
+  const [menu, setMenu] = useState(false);
+  return <header className="site-header"><div className="header-inner">
+    <Link to="/" className="brand" onClick={() => setMenu(false)}><span className="brand-mark">B<span>.</span></span><span>BHARATH K<small>AI / SOFTWARE / DATA</small></span></Link>
+    <nav className={menu ? "main-nav nav-open" : "main-nav"} aria-label="Main navigation">
+      {nav.map((item) => <NavLink key={item.to} to={item.to} end={item.end} onClick={() => setMenu(false)}>{item.label}</NavLink>)}
+    </nav>
+    <div className="header-actions"><a href={profile.github} aria-label="GitHub" target="_blank" rel="noreferrer"><Github size={17} /></a><Link to="/contact" className="header-cta">Let's connect <ArrowUpRight size={14} /></Link></div>
+    <button className="mobile-menu" onClick={() => setMenu((v) => !v)} aria-label={menu ? "Close menu" : "Open menu"}>{menu ? <X /> : <Menu />}</button>
+  </div></header>;
+}
+
+function Footer() {
+  return <footer className="footer"><div className="footer-inner"><div><Link to="/" className="footer-brand">BHARATH K<span>.</span></Link><p>Building practical AI, software and data experiences.</p></div><div className="footer-links"><a href={profile.github} target="_blank" rel="noreferrer"><Github size={15} /> GitHub</a><a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={15} /> LinkedIn</a><a href={"mailto:" + profile.email}>{profile.email}</a></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} {profile.name}</span><span>Designed with clarity. Built with curiosity.</span></div></footer>;
+}
+
+type Msg = { id: number; role: "assistant" | "user"; text: string; lang: "en" | "ta" };
+type RecognitionAlternative = { transcript: string };
+type RecognitionResult = { 0: RecognitionAlternative };
+type RecognitionEvent = { results: ArrayLike<RecognitionResult> };
+type RecognitionInstance = { lang: string; interimResults: boolean; maxAlternatives: number; onresult: ((event: RecognitionEvent) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start: () => void; stop: () => void };
+type RecognitionConstructor = new () => RecognitionInstance;
+
+function assistantAnswer(question: string) {
+  const tamil = /[\u0B80-\u0BFF]/.test(question);
+  const q = question.toLowerCase();
+  if (/hello|hi|hey|வணக்கம்|ஹாய்/.test(q)) return { lang: tamil ? "ta" as const : "en" as const, text: tamil ? "வணக்கம்! நான் Bharath-ன் portfolio guide. Projects, skills, கல்வி அல்லது அனுபவம் பற்றி கேளுங்கள்." : "Hello! I’m Bharath’s portfolio guide. Ask me about his projects, skills, education or experience." };
+  if (/who|about|bharath|yourself|உங்களை|பாரத்|யார்/.test(q)) return { lang: tamil ? "ta" as const : "en" as const, text: tamil ? "Bharath K, Artificial Intelligence and Machine Learning துறையில் undergraduate மாணவர். AI applications, software மற்றும் data-focused work உருவாக்குவதில் ஆர்வம் கொண்டவர்." : profile.name + " is an undergraduate Artificial Intelligence and Machine Learning student interested in practical AI applications, software development and data-informed solutions." };
+  if (/project|built|work|portfolio|anime|chatbot|edu.one|ப்ராஜெக்ட்|திட்டம்/.test(q)) return { lang: tamil ? "ta" as const : "en" as const, text: tamil ? "AI Chatbot Web App மற்றும் Animekin முடிக்கப்பட்டவை; EDU_ONE வளர்ச்சி நிலையில் உள்ளது; Personal AI Assistant திட்டமிடப்பட்டுள்ளது. ஒவ்வொன்றும் Projects பக்கத்தில் சரியான status-உடன் காட்டப்பட்டுள்ளது." : "The portfolio lists four projects: AI Chatbot Web App and Animekin are completed; EDU_ONE is in progress; Personal AI Assistant is planned." };
+  if (/skill|technology|tech stack|python|api|fastapi|pytorch|திறன்|தொழில்நுட்பம்/.test(q)) return { lang: tamil ? "ta" as const : "en" as const, text: tamil ? "Python, HTML, CSS, JavaScript மற்றும் REST API integration ஆகியவற்றை projects-ல் பயன்படுத்தியுள்ளார். Machine Learning concepts கல்வி வழியாகப் படித்துள்ளார். FastAPI, PyTorch போன்றவை தற்போது வலுப்படுத்தும் பகுதிகள்." : "Bharath has used Python, HTML, CSS, JavaScript and REST API integration in projects. Machine Learning fundamentals are part of his academic study. React, FastAPI and PyTorch are currently being strengthened, not claimed as professional expertise." };
+  if (/education|degree|college|university|study|படிப்பு|கல்லூரி/.test(q)) return { lang: tamil ? "ta" as const : "en" as const, text: tamil ? "Bharath, " + education.institution + " பல்கலைக்கழகத்தில் " + education.qualification + " படித்து வருகிறார். எதிர்பார்க்கப்படும் completion 2027." : "Bharath is pursuing " + education.qualification + " at " + education.institution + ". Expected completion is in 2027." };
+  if (/experience|job|intern|rinex|அனுபவம்|வேலை/.test(q)) return { lang: tamil ? "ta" as const : "en" as const, text: tamil ? "தற்போது RineX-ல் Lead Generation Executive Intern ஆக marketing team-இல் பணிபுரிகிறார். இது marketing internship; AI/ML engineering வேலை என்று குறிப்பிடப்படவில்லை." : "Bharath is currently a Lead Generation Executive Intern at RineX, supporting student lead generation and internship outreach in the marketing team. This is marketing experience, not AI engineering experience." };
+  if (/contact|email|reach|linkedin|github|தொடர்பு/.test(q)) return { lang: tamil ? "ta" as const : "en" as const, text: tamil ? "தொடர்புக்கு " + profile.email + " என்ற email-ஐப் பயன்படுத்தலாம். GitHub மற்றும் LinkedIn இணைப்புகள் Contact பக்கத்தில் உள்ளன." : "You can contact Bharath at " + profile.email + ". GitHub and LinkedIn links are available on the Contact page." };
+  if (/rest api|restful/.test(q)) return { lang: "en" as const, text: "A REST API is a web interface that lets software exchange resources over HTTP using methods such as GET and POST. Bharath has integrated third-party REST APIs in his chatbot and Animekin projects." };
+  if (/fastapi/.test(q)) return { lang: "en" as const, text: "FastAPI is a Python framework for building APIs. It is a technology Bharath is strengthening; this portfolio does not claim a completed FastAPI project." };
+  if (/pytorch/.test(q)) return { lang: "en" as const, text: "PyTorch is an open-source framework for tensor computation and deep learning. Bharath has studied machine-learning fundamentals, but practical PyTorch project experience is not yet verified here." };
+  return { lang: tamil ? "ta" as const : "en" as const, text: tamil ? "இந்தக் கேள்விக்கான verified portfolio தகவல் தற்போது இல்லை. Projects, skills, education அல்லது RineX அனுபவம் பற்றி கேட்கலாம்." : "I don’t have a verified answer for that yet. Try asking about Bharath’s projects, skills, education or RineX experience. This first release uses curated portfolio knowledge rather than claiming to be a full general-purpose AI model." };
+}
+
+function Assistant() {
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [greeting, setGreeting] = useState(false);
+  const [input, setInput] = useState("");
+  const [listening, setListening] = useState(false);
+  const [messages, setMessages] = useState<Msg[]>([{ id: 1, role: "assistant", text: "Hi! I’m Bharath’s portfolio guide. Ask about his projects, skills, education or experience.", lang: "en" }]);
+  const recognition = useRef<RecognitionInstance | null>(null);
+  const bottom = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { const timer = window.setTimeout(() => setGreeting(true), 3600); return () => window.clearTimeout(timer); }, []);
+  useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages, open]);
+  useEffect(() => () => { recognition.current?.stop(); window.speechSynthesis?.cancel(); }, []);
+
+  const send = (raw: string) => {
+    const text = raw.trim();
+    if (!text) return;
+    const result = assistantAnswer(text);
+    setMessages((all) => [...all, { id: Date.now(), role: "user", text, lang: /[\u0B80-\u0BFF]/.test(text) ? "ta" : "en" }, { id: Date.now() + 1, role: "assistant", text: result.text, lang: result.lang }]);
+    setInput("");
+    const q = text.toLowerCase();
+    if (/open|show|navigate|செல்|திற/.test(q)) {
+      if (/project|ப்ராஜெக்ட்/.test(q)) navigate("/projects");
+      else if (/skill|திறன்/.test(q)) navigate("/skills");
+      else if (/about|bharath/.test(q)) navigate("/about");
+      else if (/experience|அனுபவம்/.test(q)) navigate("/experience");
+      else if (/lab|demo/.test(q)) navigate("/lab");
+      else if (/contact/.test(q)) navigate("/contact");
+    }
+  };
+
+  const startVoice = () => {
+    const w = window as Window & { SpeechRecognition?: RecognitionConstructor; webkitSpeechRecognition?: RecognitionConstructor };
+    const Speech = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!Speech) { setMessages((all) => [...all, { id: Date.now(), role: "assistant", text: "Speech recognition is not available in this browser. You can still type your question. Browser speech services may process audio outside this page.", lang: "en" }]); return; }
+    if (listening) { recognition.current?.stop(); setListening(false); return; }
+    const instance = new Speech();
+    instance.lang = "en-IN"; instance.interimResults = false; instance.maxAlternatives = 1;
+    instance.onresult = (event) => { setInput(event.results[0]?.[0]?.transcript || ""); setListening(false); recognition.current = null; };
+    instance.onerror = () => { setListening(false); recognition.current = null; };
+    instance.onend = () => setListening(false);
+    recognition.current = instance; setListening(true);
+    try { instance.start(); } catch { setListening(false); recognition.current = null; }
+  };
+
+  const speak = (msg: Msg) => {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(msg.text);
+    utterance.lang = msg.lang === "ta" ? "ta-IN" : "en-IN";
+    window.speechSynthesis.speak(utterance);
+  };
+
+  return <>
+    {!open && greeting && <button className="assistant-greeting" onClick={() => { setOpen(true); setGreeting(false); }}><i /> Need a quick tour? Ask my portfolio guide.</button>}
+    {open && <section className="assistant-panel" aria-label="Portfolio assistant">
+      <div className="assistant-head"><span className="assistant-avatar"><Bot size={19} /></span><div><strong>Portfolio guide</strong><small><i /> Online · curated knowledge</small></div><button className="icon-button" onClick={() => { setOpen(false); window.speechSynthesis?.cancel(); }} aria-label="Close assistant"><X size={17} /></button></div>
+      <div className="assistant-notice">No transcripts are saved by this portfolio. Voice input may be processed by your browser's speech service.</div>
+      <div className="assistant-messages">
+        {messages.map((msg) => <div className={"message-row " + msg.role} key={msg.id}><div className="message-bubble">{msg.text}</div>{msg.role === "assistant" && <button className="listen-button" onClick={() => speak(msg)}><Volume2 size={12} /> Listen</button>}</div>)}
+        {messages.length === 1 && <div className="suggestions">{["Tell me about Bharath", "Show me the AI projects", "Which APIs has Bharath used?"].map((s) => <button key={s} onClick={() => send(s)}>{s}</button>)}</div>}
+        <div ref={bottom} />
+      </div>
+      <form className="assistant-input" onSubmit={(event) => { event.preventDefault(); send(input); }}>
+        <button type="button" className={listening ? "voice-button listening" : "voice-button"} onClick={startVoice} aria-label={listening ? "Stop listening" : "Start voice input"}>{listening ? <MicOff size={16} /> : <Mic size={16} />}</button>
+        <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask about projects, skills..." aria-label="Ask the portfolio assistant" />
+        <button type="submit" className="send-button" aria-label="Send"><Send size={15} /></button>
+      </form>
+      <div className="assistant-foot"><AudioLines size={12} /> First release · no external AI API</div>
+    </section>}
+    <button className="assistant-launcher" onClick={() => { setOpen((v) => !v); setGreeting(false); }} aria-label={open ? "Close assistant" : "Open portfolio assistant"}>{open ? <X size={21} /> : <MessageCircle size={21} />}{!open && <i />}</button>
+  </>;
+}
+
+function Layout() {
+  const location = useLocation();
+  useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, [location.pathname]);
+  return <div className="app-shell"><Ambient /><Header /><main key={location.pathname}><Outlet /></main><Footer /><Assistant /></div>;
+}
+
+function PageHeading({ index, eyebrow, title, accent, description }: { index: string; eyebrow: string; title: string; accent?: string; description: string }) {
+  return <div className="page-heading"><span className="eyebrow">{eyebrow} / {index}</span><h1>{title}<br /><span className="gradient-text">{accent}</span></h1><p>{description}</p></div>;
+}
+
+function Home() {
+  const highlights = [{ icon: BrainCircuit, title: "Applied AI", text: "LLM integration and practical AI workflows" }, { icon: Code2, title: "Software", text: "Web interfaces and API-connected applications" }, { icon: Database, title: "Data", text: "Machine-learning foundations and analytical thinking" }];
+  return <>
+    <section className="hero content-width">
+      <div className="hero-copy"><span className="availability"><i />{profile.availability}</span><p className="hero-kicker">HELLO, I'M {profile.name.toUpperCase()}</p><h1>Turning curiosity into <span className="gradient-text">useful technology.</span></h1><p className="hero-description">{profile.introduction}</p>
+        <div className="hero-actions"><Link to="/projects" className="button-primary">Explore projects <ArrowUpRight size={16} /></Link><Link to="/about" className="button-quiet">A little about me <ArrowRight size={15} /></Link></div>
+        <div className="hero-meta"><span><i /> UNDERGRADUATE · AI & MACHINE LEARNING</span><span>{profile.location}</span></div>
+      </div>
+      <div className="hero-art"><div className="portrait-frame"><i className="ring ring-one" /><i className="ring ring-two" /><img src={profile.portrait} alt="Portrait of Bharath K" /><span className="portrait-index">BK / 01</span></div><span className="art-label label-top">SYSTEMS / THINKING</span><span className="art-label label-bottom">BUILD · TEST · LEARN</span><span className="code-chip chip-one">01&nbsp; API.connect()</span><span className="code-chip chip-two">02&nbsp; model.learn()</span></div>
+    </section>
+    <section className="intro-strip content-width"><div><span className="eyebrow">A PRACTICAL MINDSET</span><p>Learning by building, and building to solve real problems.</p></div><div className="highlight-grid">{highlights.map(({ icon: Icon, title, text }) => <div className="highlight" key={title}><Icon size={19} /><b>{title}</b><small>{text}</small></div>)}</div></section>
+    <section className="section content-width"><div className="section-head"><div><span className="eyebrow">SELECTED WORK / 01</span><h2>Projects with a purpose.</h2></div><Link className="text-link" to="/projects">All projects <ArrowUpRight size={15} /></Link></div><div className="project-grid">{projects.slice(0, 2).map((p) => <ProjectCard key={p.slug} project={p} />)}</div></section>
+    <section className="capability"><div className="content-width capability-inner"><div><span className="eyebrow">CURRENT TOOLKIT</span><h2>Grounded in practice.<br /><span className="gradient-text">Growing through learning.</span></h2></div><div className="cap-tags">{skillGroups[0].items.slice(0, 8).map((item) => <span key={item}>{item}</span>)}</div><Link className="button-outline" to="/skills">Explore skills <ArrowRight size={15} /></Link></div></section>
+    <section className="closing content-width"><span><Sparkles size={22} /></span><div><small className="eyebrow">LET'S BUILD SOMETHING MEANINGFUL</small><h2>Have a project, opportunity<br />or interesting problem?</h2></div><Link className="button-primary" to="/contact">Get in touch <ArrowUpRight size={15} /></Link></section>
+  </>;
+}
+
+function About() {
+  return <div className="content-width interior">
+    <PageHeading index="01" eyebrow="ABOUT" title="Curiosity first." accent="Progress through practice." description="A little context about the person behind the projects." />
+    <div className="about-grid"><div className="about-photo"><img src={profile.portrait} alt="Bharath K" /><small>BHARATH K · AI / ML STUDENT</small></div><div className="about-copy"><span className="eyebrow">THE SHORT VERSION</span><h2>I enjoy understanding how things work — then making them useful.</h2><p>{profile.introduction}</p><p>My project work so far has included integrating third-party REST APIs, building web interfaces and exploring practical generative-AI workflows. I am continuing to strengthen my foundations in machine learning, backend development and modern application engineering.</p><p>I value clear problem-solving, honest technical claims and learning through implementation.</p><a className="text-link" href={profile.github} target="_blank" rel="noreferrer">Explore my GitHub <ArrowUpRight size={15} /></a></div></div>
+    <section className="section"><div className="section-head"><div><span className="eyebrow">EDUCATION / 02</span><h2>Academic foundation.</h2></div><GraduationCap className="section-symbol" /></div><article className="education-card"><span><GraduationCap size={23} /></span><div><small className="eyebrow">{education.status}</small><h3>{education.qualification}</h3><p>{education.institution}</p><div className="tags"><span>{education.expected}</span><span>{education.location}</span></div></div></article></section>
+    <section className="section"><div className="section-head"><div><span className="eyebrow">CERTIFICATIONS / 03</span><h2>Formal learning.</h2></div><Award className="section-symbol" /></div><div className="credentials">{certifications.map((c) => <article key={c.name}><span><BookOpenIcon /></span><div><small className="eyebrow">{c.issuer}</small><h3>{c.name}</h3><small className="cert-status">{c.status}</small></div></article>)}</div></section>
+  </div>;
+}
+
+function BookOpenIcon() { return <Award size={20} />; }
+
+function Projects() {
+  const [filter, setFilter] = useState("All");
+  const filters = ["All", "Completed", "In progress", "Planned"];
+  const visible = filter === "All" ? projects : projects.filter((p) => p.status === filter);
+  return <div className="content-width interior"><PageHeading index="02" eyebrow="PROJECTS" title="Ideas turned into" accent="working projects." description="Completed work, active development and planned experiments — each labelled honestly." />
+    <div className="filter-bar"><span>FILTER BY STATUS</span>{filters.map((f) => <button key={f} className={filter === f ? "selected" : ""} onClick={() => setFilter(f)}>{f}</button>)}</div>
+    <div className="project-grid all-projects">{visible.map((p) => <ProjectCard key={p.slug} project={p} />)}</div>
+    <div className="note-box"><small className="eyebrow">HOW TO READ THIS PAGE</small><p>Only completed work is presented as complete. In-progress and planned items are visibly labelled and are not described as finished products.</p></div>
+  </div>;
+}
+
+function Skills() {
+  const [selected, setSelected] = useState(0);
+  const icons = [Code2, BrainCircuit, Activity];
+  return <div className="content-width interior"><PageHeading index="03" eyebrow="SKILLS" title="Skills with" accent="context and evidence." description="A transparent view of what has been used, studied and is currently being strengthened." />
+    <div className="skills-dashboard"><aside className="skill-sidebar"><small className="eyebrow">SKILL CATEGORIES</small>{skillGroups.map((g, i) => { const Icon = icons[i]; return <button key={g.title} className={selected === i ? "skill-tab selected" : "skill-tab"} onClick={() => setSelected(i)}><Icon size={17} />{g.title}<span>{g.items.length}</span></button>; })}<div className="skill-legend"><small><i className="teal-dot" /> Practical use</small><small><i className="blue-dot" /> Academic study</small><small><i className="lime-dot" /> In progress</small></div></aside>
+      <div className="skill-detail"><div><small className="eyebrow">CATEGORY / 0{selected + 1}</small><h2>{skillGroups[selected].title}</h2><p>{skillGroups[selected].description}</p></div><div className="skill-chips">{skillGroups[selected].items.map((item) => <span key={item}>↗ &nbsp;{item}</span>)}</div></div></div>
+    <section className="section"><div className="section-head"><div><small className="eyebrow">EVIDENCE / 04</small><h2>Where the skills appear.</h2></div><Database className="section-symbol" /></div><div className="evidence">{projects.filter((p) => p.status !== "Planned").map((p) => <div key={p.slug}><b>{p.title}</b><span>{p.stack.slice(0, 4).join(" · ")}</span><small>{p.status}</small></div>)}</div></section>
+    <div className="page-note">No invented proficiency percentages. Skill claims are tied to study or visible project evidence.</div>
+  </div>;
+}
+
+function Experience() {
+  return <div className="content-width interior"><PageHeading index="04" eyebrow="EXPERIENCE" title="Professional experience" accent="and the learning journey." description="Work history is presented accurately and separately from technical project experience." />
+    <div className="timeline">{experience.map((item, i) => <article key={item.role} className="timeline-card"><span className="timeline-icon"><BriefcaseBusiness size={18} /></span><div className="timeline-content"><div className="timeline-top"><small className="eyebrow">{item.type} / 0{i + 1}</small><small>{item.period}</small></div><h2>{item.role}</h2><h3>{item.organisation}</h3><p>{item.description}</p><ul>{item.highlights.map((h) => <li key={h}>{h}</li>)}</ul></div></article>)}</div>
+    <div className="note-box">This section reflects genuine employment information. It does not imply professional AI/ML engineering experience.</div>
+  </div>;
+}
+
+function Contact() {
+  return <div className="content-width interior"><PageHeading index="05" eyebrow="CONTACT" title="Good work starts" accent="with a conversation." description="For suitable internships, early-career opportunities, technical collaboration and project discussions." />
+    <div className="contact-grid"><section className="contact-main"><small className="eyebrow">GET IN TOUCH</small><h2>Let's talk about<br />what you're building.</h2><p>Email is the best way to reach me. You can also find my projects and professional profile through the links.</p><a className="button-primary contact-email" href={"mailto:" + profile.email + "?subject=Portfolio%20enquiry"}><Mail size={16} />{profile.email}<ArrowUpRight size={15} /></a><div className="contact-socials"><a href={profile.github} target="_blank" rel="noreferrer"><Github size={17} />GitHub <ArrowUpRight size={13} /></a><a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={17} />LinkedIn <ArrowUpRight size={13} /></a></div></section>
+      <section className="contact-side"><span><MessageCircle size={21} /></span><small className="eyebrow">A GOOD FIRST MESSAGE</small><h3>Tell me a little about the opportunity.</h3><p>Include the role or project, the organisation and any relevant details. It helps me respond with useful context.</p><a className="text-link" href={"mailto:" + profile.email + "?subject=Opportunity%20discussion"}>Start an email <ArrowUpRight size={14} /></a><small className="privacy-inline">No public phone number or visitor transcript collection on this site.</small></section></div>
+    <section className="section resume-section"><div><small className="eyebrow">RESUME COLLECTION</small><h2>Role-specific resumes.</h2><p>AI/ML, Software Developer and Data Analyst resume versions will be linked here after each document has been finalised and verified.</p></div><div className="resume-cards"><span>AI / ML</span><span>SOFTWARE</span><span>DATA ANALYST</span></div></section>
+  </div>;
+}
+
+function Lab() {
+  const [repos, setRepos] = useState<Array<{ id: number; name: string; html_url: string; description: string | null; language: string | null; updated_at: string }>>([]);
+  const [repoState, setRepoState] = useState("loading");
+  const [epochs, setEpochs] = useState(300);
+  const [rate, setRate] = useState(0.01);
+  const [trained, setTrained] = useState(false);
+  useEffect(() => {
+    let active = true;
+    const cached = sessionStorage.getItem("portfolio-public-repos");
+    const cachedAt = Number(sessionStorage.getItem("portfolio-public-repos-at") || 0);
+    if (cached && Date.now() - cachedAt < 600000) {
+      try { setRepos(JSON.parse(cached)); setRepoState("ready"); return () => { active = false; }; } catch { sessionStorage.removeItem("portfolio-public-repos"); }
+    }
+    fetch("https://api.github.com/users/Bharath496/repos?sort=updated&per_page=6")
+      .then((r) => { if (!r.ok) throw new Error("GitHub response " + r.status); return r.json(); })
+      .then((data) => { if (!active) return; setRepos(data); setRepoState("ready"); sessionStorage.setItem("portfolio-public-repos", JSON.stringify(data)); sessionStorage.setItem("portfolio-public-repos-at", String(Date.now())); })
+      .catch(() => { if (active) setRepoState("error"); });
+    return () => { active = false; };
+  }, []);
+  const data = useMemo(() => [{x:1,y:6.4},{x:2,y:8.8},{x:3,y:11.1},{x:4,y:13.4},{x:5,y:16.2},{x:6,y:18.1},{x:7,y:21.4},{x:8,y:23.1},{x:9,y:26.2}], []);
+  const model = useMemo(() => {
+    let w = 0; let b = 0;
+    for (let i = 0; i < epochs; i += 1) {
+      let dw = 0; let db = 0;
+      data.forEach((p) => { const err = w * p.x + b - p.y; dw += (2 / data.length) * err * p.x; db += (2 / data.length) * err; });
+      w -= rate * dw; b -= rate * db;
+    }
+    const mse = data.reduce((sum, p) => sum + Math.pow(w * p.x + b - p.y, 2), 0) / data.length;
+    return { w, b, mse };
+  }, [data, epochs, rate]);
+  const chart = data.map((p) => ({ x: 40 + p.x * 43, y: 190 - p.y * 6.2 }));
+  const completed = learningMilestones.filter((m) => m.state === "Completed").length;
+  return <div className="content-width interior"><PageHeading index="06" eyebrow="INTERACTIVE AI LAB" title="Explore the work." accent="Experiment with ideas." description="A technical playground with public GitHub activity and an educational machine-learning demonstration." />
+    <div className="lab-metrics"><div><BrainCircuit /><b>{projects.length}</b><small>PROJECT RECORDS</small></div><div><Check /><b>{completed}</b><small>COMPLETED PROJECTS</small></div><div><Code2 /><b>{skillGroups.length}</b><small>SKILL GROUPS</small></div></div>
+    <section className="section"><div className="section-head"><div><small className="eyebrow">PUBLIC PROFILE DATA / 01</small><h2>GitHub activity.</h2></div><a className="text-link" href={profile.github} target="_blank" rel="noreferrer">Open GitHub <ArrowUpRight size={14} /></a></div>
+      <div className="github-panel"><div className="github-head"><Github /><div><b>@Bharath496</b><small>Public repositories · fetched from GitHub</small></div><span>● LIVE SOURCE</span></div>
+        {repoState === "loading" && <p className="repo-message">Loading public repositories…</p>}
+        {repoState === "error" && <p className="repo-message">GitHub data could not be loaded right now. The rest of the portfolio remains available. <button onClick={() => window.location.reload()}>Retry</button></p>}
+        {repoState === "ready" && <div className="repo-grid">{repos.map((r) => <a href={r.html_url} target="_blank" rel="noreferrer" key={r.id}><b>{r.name}<ArrowUpRight size={13} /></b><p>{r.description || "Public repository — open GitHub for project details."}</p><small>{r.language || "Multiple files"} · Updated {new Date(r.updated_at).toLocaleDateString("en-IN")}</small></a>)}</div>}
+        <small className="data-note">Public GitHub data only. Cached in this browser tab for ten minutes to reduce API requests. No credentials are stored in this site.</small>
+      </div>
+    </section>
+    <section className="section"><div className="section-head"><div><small className="eyebrow">MODEL PLAYGROUND / 02</small><h2>Linear regression, in motion.</h2></div><Sparkles className="section-symbol" /></div>
+      <div className="regression"><div className="regression-controls"><small className="eyebrow">SUPERVISED LEARNING · REGRESSION</small><h3>Fit a line to the data.</h3><p>Adjust the training settings and see how gradient descent changes model parameters to reduce prediction error.</p><div className="formula"><small>MODEL</small><b>ŷ = wx + b</b><span>weight × input + bias</span></div>
+        <label>Training steps <b>{epochs}</b><input type="range" min="1" max="2000" step="25" value={epochs} onChange={(e) => { setEpochs(Number(e.target.value)); setTrained(true); }} /></label>
+        <label>Learning rate <b>{rate.toFixed(3)}</b><input type="range" min="0.001" max="0.03" step="0.001" value={rate} onChange={(e) => { setRate(Number(e.target.value)); setTrained(true); }} /></label>
+        <div className="regression-actions"><button className="button-primary" onClick={() => setTrained(true)}>Run training <ArrowUpRight size={14} /></button><button className="button-quiet" onClick={() => { setEpochs(300); setRate(0.01); setTrained(false); }}>Reset</button></div>
+      </div><div className="regression-chart"><div className="chart-title"><span>DATASET / SAMPLE OBSERVATIONS</span><small>● Data &nbsp; — Model</small></div>
+        <svg viewBox="0 0 470 230" role="img" aria-label="Sample data points and fitted linear regression model">
+          {[40,83,126,169,212,255,298,341,384,427].map((x) => <line key={"v"+x} x1={x} x2={x} y1="20" y2="200" className="gridline" />)}
+          {[30,70,110,150,190].map((y) => <line key={"h"+y} x1="40" x2="427" y1={y} y2={y} className="gridline" />)}
+          <line x1="83" y1={190-(model.w+model.b)*6.2} x2="427" y2={190-(model.w*9+model.b)*6.2} className="fit-line" />
+          {chart.map((p,i) => <circle key={i} cx={p.x} cy={p.y} r="4.5" className="data-point" />)}
+          <text x="40" y="218" className="chart-label">INPUT (x)</text><text x="11" y="15" className="chart-label">OUTPUT</text>
+        </svg>
+        <div className="model-stats"><div><small>WEIGHT</small><b>{model.w.toFixed(3)}</b></div><div><small>BIAS</small><b>{model.b.toFixed(3)}</b></div><div><small>MEAN SQUARED ERROR</small><b>{model.mse.toFixed(3)}</b></div></div>
+        <p className="chart-note">{trained ? "Model recalculated using the selected gradient-descent settings." : "Adjust the controls to experiment with the model."} This is an in-browser teaching simulation, not a PyTorch project or a claimed portfolio achievement.</p>
+      </div></div>
+    </section>
+    <section className="section"><div className="section-head"><div><small className="eyebrow">DEVELOPMENT TRACKER / 03</small><h2>Project milestones.</h2></div><Activity className="section-symbol" /></div><div className="milestones">{learningMilestones.map((m,i) => <div key={m.label}><small>0{i+1}</small><span><b>{m.label}</b><em>{m.area}</em></span><strong className={"milestone-" + m.state.toLowerCase().replaceAll(" ","-")}>{m.state}</strong></div>)}</div><p className="data-note">Milestones reflect the current portfolio project register. They are not time-based progress percentages.</p></section>
+  </div>;
+}
+
+function NotFound() { return <div className="content-width interior"><span className="eyebrow">404 / NOT FOUND</span><h1 className="not-found-title">This page isn't in the map.</h1><p className="muted">The page may have moved, or the address may be incorrect.</p><Link to="/" className="button-primary">Return home</Link></div>; }
+
+export default function App() {
+  return <Routes><Route element={<Layout />}><Route index element={<Home />} /><Route path="about" element={<About />} /><Route path="projects" element={<Projects />} /><Route path="skills" element={<Skills />} /><Route path="experience" element={<Experience />} /><Route path="contact" element={<Contact />} /><Route path="lab" element={<Lab />} /><Route path="*" element={<NotFound />} /></Route></Routes>;
+}
