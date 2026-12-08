@@ -76,7 +76,13 @@ export const education = {
   institution: "Rathinam Global Deemed to be University",
   status: "Undergraduate — currently pursuing",
   expected: "Expected completion: 2027",
-  location: "Coimbatore, India"
+  location: "Coimbatore, India",
+  minor: {
+    qualification: "Minor Degree in Data Analytics",
+    institution: "Rathinam Global Deemed to be University",
+    status: "Pursuing",
+    period: "2026–2027"
+  }
 };
 
 export const certifications = [
