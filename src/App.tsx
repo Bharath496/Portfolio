@@ -190,28 +190,31 @@ function PageHeading({ index, eyebrow, title, accent, description }: { index: st
 function Home() {
   const highlights = [{ icon: BrainCircuit, title: "Applied AI", text: "LLM integration and practical AI workflows" }, { icon: Code2, title: "Software", text: "Web interfaces and API-connected applications" }, { icon: Database, title: "Data", text: "Machine-learning foundations and analytical thinking" }];
   return <>
-    <section className="hero hero-rebuilt content-width">
-      <div className="hero-copy">
-        <span className="availability"><i />{profile.availability}</span>
-        <p className="hero-kicker">AI · SOFTWARE · DATA</p>
-        <h1>Building useful things with <span className="gradient-text">technology.</span></h1>
+    <section className="editorial-cover content-width">
+      <div className="cover-index"><span>INDEPENDENT PORTFOLIO / 2026</span><span>COIMBATORE, INDIA</span></div>
+      <div className="cover-main"><div className="cover-copy">
+        <span className="availability"><i />{profile.availability}</span><p className="hero-kicker">ARTIFICIAL INTELLIGENCE / SOFTWARE / DATA</p>
+        <h1>Ideas into<br/><em>useful</em> things<span className="cover-period">.</span></h1>
         <p className="hero-description">{profile.introduction}</p>
         <div className="hero-actions"><Link to="/projects" className="button-primary">Explore selected work <ArrowUpRight size={16} /></Link><Link to="/contact" className="button-quiet">Get in touch <ArrowRight size={15} /></Link></div>
-        <div className="hero-meta"><span><i /> B.SC. ARTIFICIAL INTELLIGENCE & MACHINE LEARNING</span><span>{profile.location}</span></div>
-      </div>
-      <div className="hero-art live-hero-art" aria-label="Live portfolio activity visual">
-        <div className="live-orbit orbit-large" /><div className="live-orbit orbit-small" />
-        <div className="live-core"><span className="core-mark">BK</span><small>PORTFOLIO / 2026</small><b>Build. Learn. Improve.</b></div>
-        <div className="live-node node-ai"><span>01</span><b>Applied AI</b><small>LLM integration</small></div>
-        <div className="live-node node-web"><span>02</span><b>Web apps</b><small>UI · APIs</small></div>
-        <div className="live-node node-data"><span>03</span><b>Data</b><small>ML foundations</small></div>
-        <div className="live-signal"><i /> AVAILABLE FOR OPPORTUNITIES</div>
-      </div>
-    </section>
-    <section className="intro-strip content-width"><div><span className="eyebrow">A PRACTICAL MINDSET</span><p>Learning by building, and building to solve real problems.</p></div><div className="highlight-grid">{highlights.map(({ icon: Icon, title, text }) => <div className="highlight" key={title}><Icon size={19} /><b>{title}</b><small>{text}</small></div>)}</div></section>
-    <section className="section content-width"><div className="section-head"><div><span className="eyebrow">SELECTED WORK / 01</span><h2>Projects with a purpose.</h2></div><Link className="text-link" to="/projects">All projects <ArrowUpRight size={15} /></Link></div><div className="project-grid">{projects.slice(0, 2).map((p) => <ProjectCard key={p.slug} project={p} />)}</div></section>
-    <section className="capability"><div className="content-width capability-inner"><div><span className="eyebrow">CURRENT TOOLKIT</span><h2>Grounded in practice.<br /><span className="gradient-text">Growing through learning.</span></h2></div><div className="cap-tags">{skillGroups[0].items.slice(0, 8).map((item) => <span key={item}>{item}</span>)}</div><Link className="button-outline" to="/skills">Explore skills <ArrowRight size={15} /></Link></div></section>
-    <section className="closing content-width"><span><Sparkles size={22} /></span><div><small className="eyebrow">LET'S BUILD SOMETHING MEANINGFUL</small><h2>Have a project, opportunity<br />or interesting problem?</h2></div><Link className="button-primary" to="/contact">Get in touch <ArrowUpRight size={15} /></Link></section>
+        <div className="cover-facts"><span><b>01</b> UNDERGRADUATE / B.SC. AIML</span><span><b>02</b> PROJECT-LED LEARNING</span><span><b>03</b> OPEN TO OPPORTUNITIES</span></div>
+      </div><div className="cover-art" aria-label="Portfolio cover artwork">
+        <div className="ink-disc"><div className="ink-ring ink-ring-one"/><div className="ink-ring ink-ring-two"/><span>BK</span><small>BUILD / LEARN / REFINE</small></div>
+        <span className="art-note art-note-top">SELECTED WORK<br/>AND EXPERIMENTS</span><span className="art-note art-note-bottom">PORTFOLIO<br/>VOL. 01 — 2026</span>
+        <svg className="cover-scribble" viewBox="0 0 220 100" aria-hidden="true"><path d="M8 75 C45 8 75 100 112 35 S178 4 211 52" fill="none" stroke="currentColor" strokeWidth="2"/><path d="M14 88 C54 24 83 106 120 47 S178 20 204 67" fill="none" stroke="currentColor" strokeWidth="1"/></svg>
+      </div></div><div className="cover-bottom"><span>DESIGNING THROUGH PRACTICE</span><span>SCROLL TO EXPLORE ↓</span><span>01 — 06</span></div>
+    </section><div className="ink-divider" aria-hidden="true"><span/></div>
+    <section className="editorial-spread content-width intro-spread"><div className="spread-label"><span>01 / PROFILE</span><span>THE PERSON BEHIND THE WORK</span></div>
+      <div className="spread-grid"><h2>Learning by<br/><em>making.</em></h2><div className="spread-copy"><p className="lead-copy">I’m interested in the space where technology becomes useful: a clear interface, a well-connected API, or an AI feature that solves a real task.</p><p>{profile.introduction} My approach is practical: understand the problem, build a working version, test it, and improve what matters.</p><Link to="/about" className="text-link">More about me <ArrowUpRight size={15}/></Link></div></div>
+      <div className="highlight-grid editorial-highlights">{highlights.map(({icon:Icon,title,text},i)=><div className="highlight" key={title}><small>0{i+1}</small><Icon size={19}/><b>{title}</b><span>{text}</span></div>)}</div>
+    </section><div className="ink-divider ink-divider-light" aria-hidden="true"><span/></div>
+    <section className="editorial-spread content-width work-spread"><div className="spread-label"><span>02 / SELECTED WORK</span><span>BUILT, TESTED, DOCUMENTED</span></div>
+      <div className="work-heading"><h2>Selected<br/><em>projects.</em></h2><p>Two completed projects, each demonstrating a different part of the stack. In-progress and planned work is labelled separately.</p><Link className="text-link" to="/projects">View all projects <ArrowUpRight size={15}/></Link></div>
+      <div className="project-grid">{projects.slice(0,2).map((p,i)=><div className="editorial-project" key={p.slug}><div className="editorial-project-index">0{i+1} / {p.category}</div><ProjectCard project={p}/></div>)}</div>
+    </section><section className="toolkit-spread"><div className="content-width toolkit-inner"><div className="spread-label"><span>03 / TOOLKIT</span><span>SKILLS IN PRACTICE</span></div>
+      <div className="toolkit-layout"><h2>Grounded in<br/><em>practice.</em></h2><div><p>Technologies used in projects, alongside the areas I am actively strengthening.</p><div className="cap-tags">{skillGroups[0].items.map(item=><span key={item}>{item}</span>)}</div><Link to="/skills" className="text-link">Explore skills <ArrowUpRight size={15}/></Link></div></div></div></section>
+    <section className="editorial-spread content-width contact-spread"><div className="spread-label"><span>04 / NEXT CHAPTER</span><span>COLLABORATION & OPPORTUNITIES</span></div>
+      <div className="contact-spread-inner"><h2>Have a good<br/><em>problem?</em></h2><div><p>For suitable internships, early-career opportunities, technical collaboration and project discussions.</p><Link to="/contact" className="button-primary">Start a conversation <ArrowUpRight size={16}/></Link></div></div></section>
   </>;
 }
 
