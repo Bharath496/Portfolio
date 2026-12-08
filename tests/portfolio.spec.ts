@@ -2,15 +2,15 @@ import { expect, test } from "@playwright/test";
 
 test("all primary portfolio pages render", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Ideas into useful things/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Bharath K\./i })).toBeVisible();
 
   const routes = [
-    ["/about", /Curiosity first/i],
-    ["/projects", /Ideas turned into/i],
-    ["/skills", /A practical technical toolkit/i],
+    ["/about", /About Bharath/i],
+    ["/projects", /^Projects$/i],
+    ["/skills", /Technical skills/i],
     ["/experience", /Professional experience/i],
-    ["/contact", /Good work starts/i],
-    ["/lab", /Explore the work/i]
+    ["/contact", /^Contact$/i],
+    ["/lab", /^AI Lab$/i]
   ] as const;
 
   for (const [path, heading] of routes) {
@@ -30,7 +30,7 @@ test("project cards open detailed case studies", async ({ page }) => {
 
 test("project status filters only show matching projects", async ({ page }) => {
   await page.goto("/projects");
-  await page.getByRole("button", { name: "Planned", exact: true }).click();
+  await page.getByRole("button", { name: /Planned/ }).click();
   await expect(page.getByRole("heading", { name: "Personal AI Assistant" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Animekin" })).toHaveCount(0);
 });
@@ -60,7 +60,7 @@ test("mobile navigation opens and routes without horizontal overflow", async ({ 
   await page.getByRole("button", { name: "Open menu" }).click();
   await page.getByRole("link", { name: "Projects", exact: true }).click();
   await expect(page).toHaveURL(/\/projects$/);
-  await expect(page.getByRole("heading", { name: /Ideas turned into/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Projects$/i })).toBeVisible();
   const dimensions = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
     page: document.documentElement.scrollWidth
