@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import {
   Activity, ArrowDown, ArrowRight, ArrowUpRight, Award, AudioLines, Bot,
-  BrainCircuit, BriefcaseBusiness, Check, Code2, Database, Github, GraduationCap,
-  Linkedin, Mail, Menu, MessageCircle, Mic, MicOff, Send, Sparkles, Volume2, X
+  BrainCircuit, BriefcaseBusiness, Check, Code2, Database, GraduationCap,
+  Mail, Menu, MessageCircle, Mic, MicOff, Send, Sparkles, Volume2, X
 } from "lucide-react";
 import { education, certifications, experience, learningMilestones, profile, projects, skillGroups, type Project } from "./content";
 
@@ -28,7 +28,7 @@ function ProjectCard({ project }: { project: Project }) {
       <div className="tags">{project.stack.map((tag) => <span key={tag}>{tag}</span>)}</div>
       <div className="project-links">
         {project.demo && <a href={project.demo} target="_blank" rel="noreferrer">Live demo <ArrowUpRight size={14} /></a>}
-        {project.github && <a href={project.github} target="_blank" rel="noreferrer"><Github size={14} /> Source code</a>}
+        {project.github && <a href={project.github} target="_blank" rel="noreferrer"><Code2 size={14} /> Source code</a>}
         {!project.demo && !project.github && <span>Project details only</span>}
       </div>
       {project.note && <div className="project-note">{project.note}</div>}
@@ -43,13 +43,13 @@ function Header() {
     <nav className={menu ? "main-nav nav-open" : "main-nav"} aria-label="Main navigation">
       {nav.map((item) => <NavLink key={item.to} to={item.to} end={item.end} onClick={() => setMenu(false)}>{item.label}</NavLink>)}
     </nav>
-    <div className="header-actions"><a href={profile.github} aria-label="GitHub" target="_blank" rel="noreferrer"><Github size={17} /></a><Link to="/contact" className="header-cta">Let's connect <ArrowUpRight size={14} /></Link></div>
+    <div className="header-actions"><a href={profile.github} aria-label="GitHub" target="_blank" rel="noreferrer"><Code2 size={17} /></a><Link to="/contact" className="header-cta">Let's connect <ArrowUpRight size={14} /></Link></div>
     <button className="mobile-menu" onClick={() => setMenu((v) => !v)} aria-label={menu ? "Close menu" : "Open menu"}>{menu ? <X /> : <Menu />}</button>
   </div></header>;
 }
 
 function Footer() {
-  return <footer className="footer"><div className="footer-inner"><div><Link to="/" className="footer-brand">BHARATH K<span>.</span></Link><p>Building practical AI, software and data experiences.</p></div><div className="footer-links"><a href={profile.github} target="_blank" rel="noreferrer"><Github size={15} /> GitHub</a><a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={15} /> LinkedIn</a><a href={"mailto:" + profile.email}>{profile.email}</a></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} {profile.name}</span><span>Designed with clarity. Built with curiosity.</span></div></footer>;
+  return <footer className="footer"><div className="footer-inner"><div><Link to="/" className="footer-brand">BHARATH K<span>.</span></Link><p>Building practical AI, software and data experiences.</p></div><div className="footer-links"><a href={profile.github} target="_blank" rel="noreferrer"><Code2 size={15} /> GitHub</a><a href={profile.linkedin} target="_blank" rel="noreferrer"><BriefcaseBusiness size={15} /> LinkedIn</a><a href={"mailto:" + profile.email}>{profile.email}</a></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} {profile.name}</span><span>Designed with clarity. Built with curiosity.</span></div></footer>;
 }
 
 type Msg = { id: number; role: "assistant" | "user"; text: string; lang: "en" | "ta" };
@@ -218,7 +218,7 @@ function Experience() {
 
 function Contact() {
   return <div className="content-width interior"><PageHeading index="05" eyebrow="CONTACT" title="Good work starts" accent="with a conversation." description="For suitable internships, early-career opportunities, technical collaboration and project discussions." />
-    <div className="contact-grid"><section className="contact-main"><small className="eyebrow">GET IN TOUCH</small><h2>Let's talk about<br />what you're building.</h2><p>Email is the best way to reach me. You can also find my projects and professional profile through the links.</p><a className="button-primary contact-email" href={"mailto:" + profile.email + "?subject=Portfolio%20enquiry"}><Mail size={16} />{profile.email}<ArrowUpRight size={15} /></a><div className="contact-socials"><a href={profile.github} target="_blank" rel="noreferrer"><Github size={17} />GitHub <ArrowUpRight size={13} /></a><a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={17} />LinkedIn <ArrowUpRight size={13} /></a></div></section>
+    <div className="contact-grid"><section className="contact-main"><small className="eyebrow">GET IN TOUCH</small><h2>Let's talk about<br />what you're building.</h2><p>Email is the best way to reach me. You can also find my projects and professional profile through the links.</p><a className="button-primary contact-email" href={"mailto:" + profile.email + "?subject=Portfolio%20enquiry"}><Mail size={16} />{profile.email}<ArrowUpRight size={15} /></a><div className="contact-socials"><a href={profile.github} target="_blank" rel="noreferrer"><Code2 size={17} />GitHub <ArrowUpRight size={13} /></a><a href={profile.linkedin} target="_blank" rel="noreferrer"><BriefcaseBusiness size={17} />LinkedIn <ArrowUpRight size={13} /></a></div></section>
       <section className="contact-side"><span><MessageCircle size={21} /></span><small className="eyebrow">A GOOD FIRST MESSAGE</small><h3>Tell me a little about the opportunity.</h3><p>Include the role or project, the organisation and any relevant details. It helps me respond with useful context.</p><a className="text-link" href={"mailto:" + profile.email + "?subject=Opportunity%20discussion"}>Start an email <ArrowUpRight size={14} /></a><small className="privacy-inline">No public phone number or visitor transcript collection on this site.</small></section></div>
     <section className="section resume-section"><div><small className="eyebrow">RESUME COLLECTION</small><h2>Role-specific resumes.</h2><p>AI/ML, Software Developer and Data Analyst resume versions will be linked here after each document has been finalised and verified.</p></div><div className="resume-cards"><span>AI / ML</span><span>SOFTWARE</span><span>DATA ANALYST</span></div></section>
   </div>;
@@ -259,7 +259,7 @@ function Lab() {
   return <div className="content-width interior"><PageHeading index="06" eyebrow="INTERACTIVE AI LAB" title="Explore the work." accent="Experiment with ideas." description="A technical playground with public GitHub activity and an educational machine-learning demonstration." />
     <div className="lab-metrics"><div><BrainCircuit /><b>{projects.length}</b><small>PROJECT RECORDS</small></div><div><Check /><b>{completed}</b><small>COMPLETED PROJECTS</small></div><div><Code2 /><b>{skillGroups.length}</b><small>SKILL GROUPS</small></div></div>
     <section className="section"><div className="section-head"><div><small className="eyebrow">PUBLIC PROFILE DATA / 01</small><h2>GitHub activity.</h2></div><a className="text-link" href={profile.github} target="_blank" rel="noreferrer">Open GitHub <ArrowUpRight size={14} /></a></div>
-      <div className="github-panel"><div className="github-head"><Github /><div><b>@Bharath496</b><small>Public repositories · fetched from GitHub</small></div><span>● LIVE SOURCE</span></div>
+      <div className="github-panel"><div className="github-head"><Code2 /><div><b>@Bharath496</b><small>Public repositories · fetched from GitHub</small></div><span>● LIVE SOURCE</span></div>
         {repoState === "loading" && <p className="repo-message">Loading public repositories…</p>}
         {repoState === "error" && <p className="repo-message">GitHub data could not be loaded right now. The rest of the portfolio remains available. <button onClick={() => window.location.reload()}>Retry</button></p>}
         {repoState === "ready" && <div className="repo-grid">{repos.map((r) => <a href={r.html_url} target="_blank" rel="noreferrer" key={r.id}><b>{r.name}<ArrowUpRight size={13} /></b><p>{r.description || "Public repository — open GitHub for project details."}</p><small>{r.language || "Multiple files"} · Updated {new Date(r.updated_at).toLocaleDateString("en-IN")}</small></a>)}</div>}
