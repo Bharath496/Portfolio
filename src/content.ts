@@ -1,4 +1,3 @@
-import portrait from "../assets/me-hero.jpg";
 import aiCover from "../assets/ai-assistant-cover.png";
 import animeCover from "../assets/animekin-cover.png";
 
@@ -9,7 +8,6 @@ export const profile = {
   email: "k.bharath6474@gmail.com",
   github: "https://github.com/Bharath496",
   linkedin: "https://www.linkedin.com/in/bharath-karuppasasmy",
-  portrait,
   introduction: "I am an undergraduate Artificial Intelligence and Machine Learning student interested in building practical AI applications, useful software and data-informed experiences.",
   availability: "Open to suitable internships and early-career opportunities"
 };
@@ -59,9 +57,18 @@ export const projects: Project[] = [
 ];
 
 export const skillGroups = [
-  { title: "Used in projects", description: "Technologies directly used in the projects shown here.", tone: "used", items: ["Python", "HTML", "CSS", "JavaScript", "Streamlit", "REST API integration", "Prompt engineering", "Git", "GitHub"] },
-  { title: "Studied academically", description: "Tools and concepts encountered through undergraduate study and practical learning.", tone: "studied", items: ["Machine Learning fundamentals", "Scikit-learn", "Pandas", "NumPy", "Matplotlib", "Seaborn", "Java", "SQL", "MySQL", "Power BI", "Excel"] },
-  { title: "Currently strengthening", description: "Technologies being revisited or developed further; not presented as professional proficiency.", tone: "learning", items: ["React", "TypeScript", "FastAPI", "PyTorch", "TensorFlow", "OpenCV", "Model deployment"] }
+  {
+    title: "Core skills",
+    description: "Tools and technologies used in projects and practical work.",
+    tone: "core",
+    items: ["Python", "HTML", "CSS", "JavaScript", "Streamlit", "REST API integration", "Prompt engineering", "Git", "GitHub"]
+  },
+  {
+    title: "Currently strengthening",
+    description: "Technologies and concepts being actively practised and improved.",
+    tone: "building",
+    items: ["Machine Learning", "React", "TypeScript", "FastAPI", "PyTorch", "TensorFlow", "OpenCV", "Model deployment"]
+  }
 ];
 
 export const education = {
